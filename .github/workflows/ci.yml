@@ -85,7 +85,9 @@ jobs:
           DATABASE_URL: postgresql://eventhub:eventhub_test@localhost:5432/eventhub_test
           JWT_SECRET: ci_test_jwt_secret_key
           NODE_ENV: test
-        run: npm run test:e2e --if-present
+        run: |
+          npm run migration:run
+          npm run test:e2e --if-present
 
   frontend-ci:
     name: Frontend CI (React / Vite)
