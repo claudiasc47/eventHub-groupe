@@ -54,6 +54,38 @@ Le compte fictif `demo@example.test` utilise le mot de passe `demo-eventhub`.
 Les comptes créés et les sessions simulées existent en mémoire jusqu'au rechargement.
 Pour utiliser l'API réelle, laisser `VITE_MOCK_AUTH=false` et configurer `VITE_API_URL`.
 
+## Catalogue
+
+La page d’accueil `/` est publique. Elle appelle `GET /events` (événements publiés), avec
+12 événements par page. Les filtres (recherche dans le nom et la description, catégorie,
+lieu, dates de début incluses et ordre) sont envoyés au format du contrat et gardés dans
+l’adresse : une recherche peut être partagée et le bouton « Précédent » du navigateur
+la restaure. Sans date choisie, le catalogue part du jour courant ; vider le champ
+« À partir du » affiche aussi les événements passés. Chaque carte mène au détail
+`/events/{id}`.
+
+Les résultats se mettent à jour à chaque filtre, sans bouton : immédiatement pour les
+listes et les dates, 300 ms après la dernière frappe pour la recherche texte. Pendant la
+mise à jour, les résultats précédents restent affichés. Une recherche sans résultat propose
+de réinitialiser les filtres ; un catalogue vide l’indique sans proposer de filtre.
+
+Pour la démonstration locale, `VITE_MOCK_EVENTS=true` simule aussi `GET /events` et le
+détail public `GET /events/{id}` avec quelques événements publiés, datés à partir du
+jour courant.
+
+## Calendrier
+
+La page publique `/calendar` affiche les événements publiés dans une grille mensuelle,
+du lundi au dimanche, chacun placé au jour de sa date de début (heure locale). Le mois est
+gardé dans l’adresse (`?month=2026-12`) ; sans mois ou avec un mois invalide, le mois
+courant est affiché. Les boutons « Mois précédent », « Aujourd’hui » et « Mois suivant »
+changent de mois, et chaque événement mène à son détail `/events/{id}`.
+
+La page appelle `GET /events` sur toute la période de la grille, avec un jour de marge de
+chaque côté car l’API filtre les dates en UTC. Au-delà de 100 événements (`pageSize`
+maximal du contrat), un message indique que la liste est incomplète. Le mock
+`VITE_MOCK_EVENTS=true` du catalogue sert aussi au calendrier.
+
 ## Mes réservations
 
 La route `/me/bookings` nécessite une session. Elle consomme `GET /me/bookings`

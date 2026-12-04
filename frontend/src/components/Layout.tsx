@@ -20,12 +20,14 @@ export function Layout() {
           <NavLink to="/" end>
             Catalogue
           </NavLink>
+          <NavLink to="/calendar">Calendrier</NavLink>
           {token && role === 'organizer' && (
             <>
               <NavLink to="/me/events">Mes événements</NavLink>
               <NavLink to="/events/new">Créer un événement</NavLink>
             </>
           )}
+          {token && role === 'admin' && <NavLink to="/admin/users">Utilisateurs</NavLink>}
           {token ? (
             <>
               <NavLink to="/me/bookings">Mes réservations</NavLink>
