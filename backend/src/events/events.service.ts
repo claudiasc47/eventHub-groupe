@@ -105,7 +105,7 @@ export class EventsService {
 
   async findOne(id: string, viewerId?: string): Promise<EventResponse> {
     const event = await this.loadEvent(id);
-    if (event.status === 'DRAFT' && event.organizer.id !== viewerId) {
+    if (event.status !== 'PUBLISHED' && event.organizer.id !== viewerId) {
       throw new NotFoundException(`Event ${id} not found`);
     }
     return this.toResponse(event);
@@ -232,6 +232,22 @@ export class EventsService {
     }
   }
 
+  async suspend(id: string): Promise<EventResponse> {
+    const event = await this.loadEvent(id);
+
+    if (event.status === 'SUSPENDED') return this.toResponse(event);
+
+    if (event.status !== 'PUBLISHED') {
+      throw new BadRequestException({
+        code: 'INVALID_STATUS_TRANSITION',
+        message: 'Seul un événement publié peut être suspendu.',
+      });
+    }
+
+    event.status = 'SUSPENDED';
+    return this.toResponse(await this.eventsRepository.save(event));
+  }
+
   async findByOrganizer(organizerId: string): Promise<EventResponse[]> {
     const events = await this.eventsRepository
       .createQueryBuilder('event')
@@ -265,6 +281,12 @@ export class EventsService {
       throw new ForbiddenException({
         code: 'FORBIDDEN',
         message: 'Only the event organizer can edit or delete it.',
+      });
+    }
+    if (event.status === 'SUSPENDED') {
+      throw new ForbiddenException({
+        code: 'EVENT_SUSPENDED',
+        message: 'Cet événement est suspendu et ne peut pas être modifié.',
       });
     }
   }
