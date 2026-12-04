@@ -84,4 +84,11 @@ export class EventsController {
   ): Promise<void> {
     return this.eventsService.remove(id, user.id);
   }
+  @Patch('events/:id/suspend')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  suspend(@Param('id', new ParseUUIDPipe()) id: string) {
+    return this.eventsService.suspend(id);
+  }
 }

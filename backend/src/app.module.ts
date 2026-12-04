@@ -10,6 +10,7 @@ import { BookingsModule } from './bookings/bookings.module';
 import { CategoriesModule } from './categories/categories.module';
 import { EventsModule } from './events/events.module';
 import { LocationsModule } from './locations/locations.module';
+import { ReportsModule } from './reports/reports.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { LocationsModule } from './locations/locations.module';
     CategoriesModule,
     EventsModule,
     LocationsModule,
+    ReportsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
