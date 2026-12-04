@@ -1,7 +1,7 @@
 # Suivi hebdomadaire et rétrospectives — EventHub
 
 > **Période couverte :** à partir du 6 novembre 2026  
-> **Dernière mise à jour :** 23 novembre 2026  
+> **Dernière mise à jour :** 4 décembre 2026
 > **Équipe :** Claudia / Arnaud / Kenzo / Robin / Chloé
 
 ## Objectif du document
@@ -112,26 +112,32 @@ Mettre en place un parcours de réservation fonctionnel et faciliter la recherch
 
 **Travaux réalisés**
 
-- [Résultat observable, lien vers une PR, un ticket ou une livraison.]
+- Le Back expose les filtres combinables de recherche (texte, catégorie, lieu et dates), la pagination et le tri du catalogue. Les tests du service couvrent notamment les filtres de lieu et de dates.
+- Le parcours de réservation est disponible depuis le détail d’un événement publié : choix d’une quantité, confirmation et affichage des places restantes. Le Back enregistre la réservation et décrémente le stock dans une transaction.
+- La page « Mes réservations » affiche les réservations du compte et permet d’annuler une réservation confirmée. L’annulation libère les places ; une réservation déjà annulée ne les libère pas une seconde fois.
+- **Limite constatée dans la vérification actuelle :** la route d’accueil affiche encore un écran provisoire pour le catalogue. Le parcours de recherche côté interface n’est donc pas accessible depuis cette page dans l’état présent du dépôt.
 
 **Décisions prises**
 
-- [Décision — raison — personnes concernées — document de référence, le cas échéant.]
+- Une réservation porte sur une quantité de places et est confirmée immédiatement, sans type de billet ni paiement dans le MVP ([contrat d’API](./Contrat-API-v0.1-EventHub.md), décision D4).
+- Les réservations sont liées au compte connecté ; l’annulation est réservée à leur propriétaire. La mise à jour du stock est faite avec la réservation dans une transaction afin d’éviter de dépasser la capacité.
+- Les filtres de dates portent sur la date de début de l’événement ; leurs bornes sont inclusives. Les filtres peuvent être combinés ([contrat d’API](./Contrat-API-v0.1-EventHub.md), section « Catalogue »).
 
 **Difficultés, dépendances ou risques**
 
-- [Blocage ou risque — impact — action de résolution — responsable.]
+- Le branchement de l’interface de recherche au catalogue reste à faire dans le checkout actuel : l’écran d’accueil est encore provisoire. Cela empêche de valider le parcours de découverte depuis l’application, même si les filtres du Back sont présents.
 
 **Prochaines étapes**
 
-- [Action — responsable — échéance.]
+- Remplacer l’écran provisoire à l’accueil par le catalogue avec filtres et le relier à l’API avant la clôture prévue le 6 décembre.
+- Vérifier en intégration le parcours catalogue → détail → réservation → annulation, ainsi que la cohérence du stock.
 
 ### Rétrospective de la période
 
-- **À poursuivre :** [pratique efficace à conserver.]
-- **À améliorer :** [difficulté ou processus à faire évoluer.]
-- **À essayer :** [changement concret à tester au prochain sprint.]
-- **Actions retenues :** [responsable, échéance et statut pour chaque action.]
+- **À poursuivre :** s’appuyer sur le contrat d’API partagé pour faire correspondre les réponses du Back aux parcours Front.
+- **À améliorer :** intégrer les écrans livrés dans le routage courant et vérifier leur accessibilité depuis le parcours utilisateur, en particulier le catalogue.
+- **À creuser :** ajouter une vérification d’intégration couvrant une réservation, l’annulation et la mise à jour des places restantes.
+- **Actions retenues :** Creation de test end to end pour verifier les intégrations principales et verifier l'accessibilité du site.
 
 ## Règles de mise à jour
 
