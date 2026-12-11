@@ -35,14 +35,14 @@ export class FilterEventDto {
   @IsOptional()
   @IsInt()
   @Min(1)
-  page = 1;
+  page: number = 1;
 
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(1)
   @Max(100)
-  pageSize = 20;
+  pageSize: number = 20;
 
   @IsOptional()
   @IsIn(['startDate:asc', 'startDate:desc'])
