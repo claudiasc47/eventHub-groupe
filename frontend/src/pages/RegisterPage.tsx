@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { api } from '../api/client'
 import { getApiError, NETWORK_ERROR_MESSAGE } from '../api/errors'
 import type { RegisterInput, User } from '../api/types'
+import { usePageTitle } from '../components/usePageTitle'
 
 const fields = [
   { name: 'email', label: 'E-mail', type: 'email', autoComplete: 'email', required: true },
@@ -32,6 +33,7 @@ const fields = [
 >)[]
 
 export function RegisterPage() {
+  usePageTitle('Inscription')
   const navigate = useNavigate()
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState('')

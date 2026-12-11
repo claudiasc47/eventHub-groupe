@@ -21,16 +21,18 @@ Avec Docker, `docker compose up` à la racine lance aussi le service `web`.
 
 ## Scripts
 
-| Commande               | Rôle                                                                 |
-| ---------------------- | -------------------------------------------------------------------- |
-| `npm run dev`          | Serveur de développement Vite                                        |
-| `npm run build`        | Vérification TypeScript puis build de production dans `dist/`        |
-| `npm run lint`         | Lint (oxlint)                                                        |
-| `npm run format`       | Formate le code avec Prettier                                        |
-| `npm run format:check` | Vérifie le formatage sans modifier les fichiers                      |
-| `npm test`             | Tests (Vitest + React Testing Library), lancement unique comme en CI |
-| `npm run test:watch`   | Tests relancés à chaque modification                                 |
-| `npm run gen:api`      | Régénère `src/api/schema.d.ts` depuis `documentation/openapi.yaml`   |
+| Commande                  | Rôle                                                                 |
+| ------------------------- | -------------------------------------------------------------------- |
+| `npm run dev`             | Serveur de développement Vite                                        |
+| `npm run build`           | Vérification TypeScript puis build de production dans `dist/`        |
+| `npm run lint`            | Lint (oxlint)                                                        |
+| `npm run format`          | Formate le code avec Prettier                                        |
+| `npm run format:check`    | Vérifie le formatage sans modifier les fichiers                      |
+| `npm test`                | Tests (Vitest + React Testing Library), lancement unique comme en CI |
+| `npm run test:watch`      | Tests relancés à chaque modification                                 |
+| `npm run gen:api`         | Régénère `src/api/schema.d.ts` depuis `documentation/openapi.yaml`   |
+| `npm run storybook`       | Storybook sur http://localhost:6006 (catalogue des composants)       |
+| `npm run build-storybook` | Build statique de Storybook dans `storybook-static/`                 |
 
 ## Appels API
 
@@ -53,6 +55,26 @@ essayer dans le navigateur, mettre `VITE_MOCK_AUTH=true` dans `.env` et relancer
 Le compte fictif `demo@example.test` utilise le mot de passe `demo-eventhub`.
 Les comptes créés et les sessions simulées existent en mémoire jusqu'au rechargement.
 Pour utiliser l'API réelle, laisser `VITE_MOCK_AUTH=false` et configurer `VITE_API_URL`.
+
+## Storybook
+
+`npm run storybook` ouvre le catalogue des composants partagés de `src/components`,
+chacun dans ses différents états, avec les styles de l'application. Aucun backend n'est
+nécessaire : les appels à l'API passent par les mocks MSW de `src/mocks`.
+
+- **Barre d'outils** : sélecteur de thème Clair / Sombre et tailles d'écran (mobile, tablette).
+- **Onglets** : _Controls_ pour modifier les props, _Actions_ pour voir les rappels
+  (`onChange`, `onPage`…), _Interactions_ pour rejouer les scénarios et _Accessibility_
+  pour le contrôle axe de chaque story.
+- **Pages Docs** : une page par composant avec sa description, ses props et toutes ses stories.
+
+### Agents IA (optionnel)
+
+`@storybook/addon-mcp` expose les composants, leurs props et leurs stories à un agent IA
+(fonction en préversion chez Storybook). Storybook lancé, l'adresse est
+`http://localhost:6006/mcp` ; pour Claude Code, sur son poste uniquement :
+`claude mcp add --transport http storybook http://localhost:6006/mcp`. Le manifeste lisible
+est sur `http://localhost:6006/manifests/components.html`.
 
 ## Catalogue
 

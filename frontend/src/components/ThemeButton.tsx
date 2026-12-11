@@ -10,6 +10,7 @@ function initialTheme(): Theme {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
+/** Bascule entre thème clair et sombre ; le choix est gardé dans le navigateur. */
 export function ThemeButton() {
   const [theme, setTheme] = useState<Theme>(initialTheme)
   useEffect(() => {

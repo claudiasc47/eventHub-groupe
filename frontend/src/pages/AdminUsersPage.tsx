@@ -3,6 +3,7 @@ import { api, readToken } from '../api/client'
 import { getApiError } from '../api/errors'
 import type { Role, RoleInput, User } from '../api/types'
 import { clearSession, useSessionToken } from '../auth/session'
+import { usePageTitle } from '../components/usePageTitle'
 
 const roleLabels: Record<Role, string> = {
   participant: 'Participant',
@@ -16,6 +17,7 @@ type UsersState =
   | { kind: 'error'; message: string; retryable: boolean }
 
 export function AdminUsersPage() {
+  usePageTitle('Gestion des utilisateurs')
   const token = useSessionToken()
   return token ? <AdminUsers key={token} token={token} /> : null
 }

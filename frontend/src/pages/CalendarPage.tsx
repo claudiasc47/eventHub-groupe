@@ -11,6 +11,7 @@ import {
   shiftMonth,
   toCalendarQuery,
 } from '../components/calendarMonth'
+import { usePageTitle } from '../components/usePageTitle'
 
 const TITLE_ID = 'calendar-month'
 
@@ -20,6 +21,7 @@ export function CalendarPage() {
   const weeks = monthWeeks(month)
   const { state, isUpdating, retry } = useEventSearch(toCalendarQuery(weeks))
   const label = monthLabel(month)
+  usePageTitle(`Calendrier, ${label}`)
 
   const showMonth = (next: string) =>
     setParams(

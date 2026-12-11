@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import { getApiError } from '../api/errors'
 import type { Booking } from '../api/types'
 import { clearSession, useSessionToken } from '../auth/session'
+import { usePageTitle } from '../components/usePageTitle'
 
 const venueImages = import.meta.glob('../assets/eventhub-venue.{webp,png,jpg}', {
   eager: true,
@@ -14,6 +15,7 @@ const venueImage = Object.values(venueImages)[0]
 const dates = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' })
 
 export function BookingsPage() {
+  usePageTitle('Mes réservations')
   const token = useSessionToken()
   return token ? <Bookings key={token} /> : <Navigate to="/login" replace />
 }

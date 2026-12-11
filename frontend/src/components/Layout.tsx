@@ -2,6 +2,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router'
 import { clearSession, useSessionRole, useSessionToken } from '../auth/session'
 import { ThemeButton } from './ThemeButton'
 
+/** Cadre commun : en-tête, navigation selon le rôle connecté, puis la page. */
 export function Layout() {
   const token = useSessionToken()
   const role = useSessionRole()

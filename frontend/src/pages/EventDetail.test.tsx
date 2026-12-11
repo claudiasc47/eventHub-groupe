@@ -27,6 +27,7 @@ it('affiche le détail publié sans connexion', async () => {
   renderAt(`/events/${published.id}`)
   expect(screen.getByRole('status')).toHaveTextContent('Chargement de l’événement')
   expect(await screen.findByRole('heading', { name: published.name })).toBeInTheDocument()
+  expect(document.title).toBe(`${published.name} – EventHub`)
   expect(screen.getByText(published.description!)).toBeInTheDocument()
   expect(screen.getByText(published.location.name)).toBeInTheDocument()
   expect(screen.getByText(published.category.name)).toBeInTheDocument()

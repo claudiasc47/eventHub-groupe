@@ -4,8 +4,10 @@ import { api } from '../api/client'
 import { getApiError } from '../api/errors'
 import type { LoginInput, LoginResponse } from '../api/types'
 import { saveSession } from '../auth/session'
+import { usePageTitle } from '../components/usePageTitle'
 
 export function LoginPage() {
+  usePageTitle('Connexion')
   const navigate = useNavigate()
   const { state } = useLocation()
   const bookingEventId: unknown = state?.bookingEventId

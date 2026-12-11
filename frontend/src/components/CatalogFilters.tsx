@@ -7,9 +7,11 @@ export const SEARCH_DEBOUNCE_MS = 300
 
 type CatalogFiltersProps = {
   filters: Filters
+  /** `replace` : la saisie de recherche remplace l'entrée d'historique au lieu d'en ajouter une. */
   onChange: (patch: Partial<Filters>, options?: { replace?: boolean }) => void
 }
 
+/** Filtres du catalogue ; les catégories et lieux viennent de l'API. */
 export function CatalogFilters({ filters, onChange }: CatalogFiltersProps) {
   const reference = useReferenceData()
   const [text, setText] = useState(filters.q)
