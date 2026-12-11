@@ -12,15 +12,15 @@ export type LoginInput = Schemas['LoginInput']
 export type LoginResponse = Schemas['LoginResponse']
 
 export type NamedRef = Schemas['NamedRef']
-export type EventStatus = Schemas['EventStatus']
-export type Event = Schemas['Event']
+export type EventStatus = Schemas['EventStatus'] | 'SUSPENDED'
+export type Event = Omit<Schemas['Event'], 'status'> & { status: EventStatus }
 export type EventInput = Schemas['EventInput']
 export type EventUpdate = Schemas['EventUpdate']
-export type EventSummary = Schemas['EventSummary']
-export type EventPage = Schemas['EventPage']
+export type EventSummary = Omit<Schemas['EventSummary'], 'status'> & { status: EventStatus }
+export type EventPage = Omit<Schemas['EventPage'], 'items'> & { items: Event[] }
 
 export type BookingStatus = Schemas['BookingStatus']
-export type Booking = Schemas['Booking']
+export type Booking = Omit<Schemas['Booking'], 'event'> & { event: EventSummary }
 export type BookingInput = Schemas['BookingInput']
 
 export type ApiErrorCode = Schemas['ErrorCode']

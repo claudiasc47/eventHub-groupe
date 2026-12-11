@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { RequireRole } from './auth/RequireRole'
 import { Layout } from './components/Layout'
 import { AdminUsersPage } from './pages/AdminUsersPage'
+import { AdminModerationPage } from './pages/AdminModerationPage'
 import { CalendarPage } from './pages/CalendarPage'
 import { CatalogPage } from './pages/CatalogPage'
 import { EventCreatePage } from './pages/EventCreatePage'
@@ -29,6 +30,14 @@ export default function App() {
             element={
               <RequireRole role="admin">
                 <AdminUsersPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="admin/moderation"
+            element={
+              <RequireRole role="admin">
+                <AdminModerationPage />
               </RequireRole>
             }
           />

@@ -36,6 +36,14 @@ export class EventsController {
     return this.eventsService.findAll(filters);
   }
 
+  @Get('admin/events')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  findForModeration(@Query() filters: FilterEventDto) {
+    return this.eventsService.findForModeration(filters);
+  }
+
   @Post('events')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ORGANIZER)
@@ -90,5 +98,13 @@ export class EventsController {
   @ApiBearerAuth()
   suspend(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.eventsService.suspend(id);
+  }
+
+  @Patch('events/:id/unsuspend')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  unsuspend(@Param('id', new ParseUUIDPipe()) id: string) {
+    return this.eventsService.unsuspend(id);
   }
 }
