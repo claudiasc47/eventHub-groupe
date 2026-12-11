@@ -41,6 +41,12 @@ const preview: Preview = {
     a11y: { test: 'todo' },
     router: { initialEntries: ['/'] },
   },
+  // Aligne ThemeButton (qui relit localStorage) sur le thème choisi dans la barre d'outils.
+  beforeEach: ({ globals }) => {
+    try {
+      localStorage.setItem('eventhub-theme', globals.theme === 'dark' ? 'dark' : 'light')
+    } catch {}
+  },
   loaders: [
     async ({ parameters }) => {
       const msw = parameters.msw as { handlers?: RequestHandler[] } | undefined
