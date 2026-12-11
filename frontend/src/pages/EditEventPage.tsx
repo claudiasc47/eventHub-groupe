@@ -6,10 +6,12 @@ import type { Event, EventUpdate, NamedRef, User } from '../api/types'
 import { clearSession, useSessionToken } from '../auth/session'
 import { EventFormFields } from '../components/EventFormFields'
 import { toEventFormValues as toForm, toEventInput, validateEventForm, type EventFormErrors, type EventFormValues as Form } from '../components/eventForm'
+import { usePageTitle } from '../components/usePageTitle'
 
 type Data = { event: Event; locations: NamedRef[]; categories: NamedRef[] }
 
 export function EditEventPage() {
+  usePageTitle('Modifier un événement')
   const token = useSessionToken()
   const { id = '' } = useParams()
   return token ? <EditEvent key={`${token}:${id}`} id={id} /> : <Navigate to="/login" replace />

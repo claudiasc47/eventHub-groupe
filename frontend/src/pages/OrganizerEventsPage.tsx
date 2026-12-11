@@ -6,10 +6,12 @@ import type { Event, User } from '../api/types'
 import { clearSession, useSessionToken } from '../auth/session'
 import { toBackState } from '../components/backLink'
 import { EventCard } from '../components/EventCard'
+import { usePageTitle } from '../components/usePageTitle'
 
 type Filter = 'ALL' | 'DRAFT' | 'PUBLISHED'
 
 export function OrganizerEventsPage() {
+  usePageTitle('Mes événements')
   const token = useSessionToken()
   return token ? <OrganizerEvents key={token} /> : <Navigate to="/login" replace />
 }

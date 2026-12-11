@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { setupServer } from 'msw/node'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -34,6 +34,31 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Calendrier' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Calendrier' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('donne à chaque page un titre qui la décrit', async () => {
+    renderAt('/')
+    await waitFor(() => expect(document.title).toBe('Catalogue – EventHub'))
+
+    await userEvent.click(screen.getByRole('link', { name: 'Connexion' }))
+    await waitFor(() => expect(document.title).toBe('Connexion – EventHub'))
+  })
+
+  it('titre le calendrier avec le mois affiché', async () => {
+    renderAt('/calendar?month=2030-03')
+    await waitFor(() => expect(document.title).toBe('Calendrier, mars 2030 – EventHub'))
+  })
+
+  it('titre la page introuvable', async () => {
+    renderAt('/route-inexistante')
+    await waitFor(() => expect(document.title).toBe('Page introuvable – EventHub'))
+  })
+
+  it('titre l’accès refusé quand le rôle ne convient pas', async () => {
+    localStorage.setItem('token', 'participant-token')
+    localStorage.setItem('role', 'participant')
+    renderAt('/events/new')
+    await waitFor(() => expect(document.title).toBe('Accès refusé – EventHub'))
   })
 
   it('n’affiche « Créer un événement » qu’aux organisateurs', () => {

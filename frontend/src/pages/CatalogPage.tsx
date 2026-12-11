@@ -11,8 +11,10 @@ import {
   toSearchParams,
   type Filters,
 } from '../components/catalogQuery'
+import { usePageTitle } from '../components/usePageTitle'
 
 export function CatalogPage() {
+  usePageTitle('Catalogue')
   const [params, setParams] = useSearchParams()
   const filters = readFilters(params)
   const page = readPage(params)
