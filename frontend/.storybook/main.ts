@@ -6,7 +6,9 @@ const STORYBOOK_API_URL = 'http://localhost:3000/api'
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
   stories: ['../src/**/*.mdx', '../src/**/*.stories.tsx'],
-  addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
+  addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-mcp'],
+  features: { componentsManifest: true },
+  typescript: { reactDocgen: 'react-docgen-typescript' },
   core: { disableTelemetry: true },
   viteFinal: (viteConfig) => ({
     ...viteConfig,
