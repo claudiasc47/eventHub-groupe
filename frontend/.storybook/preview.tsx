@@ -1,7 +1,22 @@
 import type { Preview } from '@storybook/react-vite'
+import type { RequestHandler } from 'msw'
 import { MemoryRouter } from 'react-router'
+import { createStoryHandlers } from '../src/storybook/mockHandlers'
 import '../src/index.css'
 import '../src/design.css'
+
+let networkReady: Promise<void> | undefined
+
+// Mocks réinitialisés à chaque story ; parameters.msw.handlers passe avant ceux de démo.
+async function mockNetwork(storyHandlers: RequestHandler[]) {
+  const { network } = await import('virtual:msw')
+  networkReady ??= (async () => {
+    network.configure({ handlers: [], onUnhandledFrame: 'bypass' })
+    await network.enable()
+  })()
+  await networkReady
+  network.resetHandlers(...storyHandlers, ...createStoryHandlers())
+}
 
 const preview: Preview = {
   tags: ['autodocs'],
@@ -26,6 +41,13 @@ const preview: Preview = {
     a11y: { test: 'todo' },
     router: { initialEntries: ['/'] },
   },
+  loaders: [
+    async ({ parameters }) => {
+      const msw = parameters.msw as { handlers?: RequestHandler[] } | undefined
+      await mockNetwork(msw?.handlers ?? [])
+      return {}
+    },
+  ],
   decorators: [
     (Story, { globals, parameters }) => {
       document.documentElement.dataset.theme = globals.theme === 'dark' ? 'dark' : 'light'
