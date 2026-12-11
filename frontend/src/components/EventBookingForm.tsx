@@ -7,10 +7,13 @@ import { clearSession } from '../auth/session'
 
 type EventBookingFormProps = {
   event: Event
+  /** Jeton de session ; sans jeton, le formulaire propose de se connecter. */
   token: string | null
+  /** Reçoit le nouveau nombre de places après une réservation ou un conflit. */
   onSeatsChange: (remainingSeats: number) => void
 }
 
+/** Réservation de places sur la page de détail ; rien n'est affiché si l'événement est complet. */
 export function EventBookingForm({ event, token, onSeatsChange }: EventBookingFormProps) {
   const navigate = useNavigate()
   const { state: backState } = useLocation()
