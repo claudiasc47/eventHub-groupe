@@ -7,7 +7,7 @@ import { clearSession, useSessionToken } from '../auth/session'
 import { toBackState } from '../components/backLink'
 import { EventCard } from '../components/EventCard'
 
-type Filter = 'ALL' | 'DRAFT' | 'PUBLISHED'
+type Filter = 'ALL' | 'DRAFT' | 'PUBLISHED' | 'SUSPENDED'
 
 export function OrganizerEventsPage() {
   const token = useSessionToken()
@@ -53,6 +53,8 @@ function OrganizerEvents() {
 
   const visible = events.filter((event) => filter === 'ALL' || event.status === filter)
   const drafts = events.filter((event) => event.status === 'DRAFT').length
+  const published = events.filter((event) => event.status === 'PUBLISHED').length
+  const suspended = events.filter((event) => event.status === 'SUSPENDED').length
 
   return (
     <section className="organizer-page">
@@ -60,7 +62,9 @@ function OrganizerEvents() {
         <div>
           <p className="eyebrow">Espace organisateur</p>
           <h1>Mes événements</h1>
-          <p>Retrouvez vos brouillons et vos événements publiés, et suivez les places disponibles.</p>
+          <p>
+            Retrouvez vos brouillons, vos événements publiés et ceux suspendus par la modération.
+          </p>
           {!loading && !forbidden && !error && <Link className="button-link" to="/events/new">Créer un événement</Link>}
         </div>
       </header>
@@ -85,11 +89,15 @@ function OrganizerEvents() {
           <dl className="organizer-summary" aria-label="Bilan de vos événements">
             <div><dt>Au total</dt><dd>{events.length}</dd></div>
             <div><dt>Brouillons</dt><dd>{drafts}</dd></div>
-            <div><dt>Publiés</dt><dd>{events.length - drafts}</dd></div>
+            <div><dt>Publiés</dt><dd>{published}</dd></div>
+            <div><dt>Suspendus</dt><dd>{suspended}</dd></div>
           </dl>
           <div className="event-filters" role="group" aria-label="Filtrer par statut">
             {([
-              ['ALL', 'Tous'], ['DRAFT', 'Brouillons'], ['PUBLISHED', 'Publiés'],
+              ['ALL', 'Tous'],
+              ['DRAFT', 'Brouillons'],
+              ['PUBLISHED', 'Publiés'],
+              ['SUSPENDED', 'Suspendus'],
             ] as const).map(([value, label]) => (
               <button key={value} className="secondary-button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
             ))}
@@ -99,9 +107,24 @@ function OrganizerEvents() {
             <ul className="booking-list" aria-label="Vos événements">
               {visible.map((event) => (
                 <EventCard key={event.id} event={event}
-                  badge={<span className={`booking-badge ${event.status === 'DRAFT' ? 'cancelled' : ''}`}>{event.status === 'DRAFT' ? 'Brouillon' : 'Publié'}</span>}>
+                  badge={
+                    <span
+                      className={`booking-badge ${event.status === 'PUBLISHED' ? '' : 'cancelled'}`}
+                    >
+                      {event.status === 'DRAFT'
+                        ? 'Brouillon'
+                        : event.status === 'SUSPENDED'
+                          ? 'Suspendu par la modération'
+                          : 'Publié'}
+                    </span>
+                  }
+                >
                   <Link to={`/events/${event.id}`} state={toBackState(location)}>Voir {event.name}</Link>
-                  <Link className="button-link" to={`/events/${event.id}/edit`}>Modifier {event.name}</Link>
+                  {event.status !== 'SUSPENDED' && (
+                    <Link className="button-link" to={`/events/${event.id}/edit`}>
+                      Modifier {event.name}
+                    </Link>
+                  )}
                 </EventCard>
               ))}
             </ul>

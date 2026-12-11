@@ -72,6 +72,29 @@ describe('Mes événements organisateur', () => {
     expect(within(screen.getByRole('list', { name: 'Vos événements' })).getAllByRole('listitem')).toHaveLength(2)
   })
 
+  it('signale les événements suspendus, les compte séparément et permet de les filtrer', async () => {
+    const suspendedEvent = {
+      ...demoOrganizerEvents[0],
+      id: 'e3be1089-12ef-46d3-89ab-916db978cbb5',
+      name: 'Rencontre suspendue',
+      status: 'SUSPENDED' as const,
+    }
+    server.use(...createOrganizerHandlers(base, [...demoOrganizerEvents, suspendedEvent]))
+    const { user } = openPage()
+    const list = await screen.findByRole('list', { name: 'Vos événements' })
+    const summary = within(screen.getByLabelText('Bilan de vos événements'))
+    expect(summary.getByText('Publiés').parentElement).toHaveTextContent('1')
+    expect(summary.getByText('Suspendus').parentElement).toHaveTextContent('1')
+
+    const row = within(list).getByRole('heading', { name: 'Rencontre suspendue' }).closest('li')
+    expect(row).not.toBeNull()
+    expect(within(row!).getByText('Suspendu par la modération')).toBeInTheDocument()
+    expect(within(row!).queryByRole('link', { name: 'Modifier Rencontre suspendue' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Suspendus' }))
+    expect(within(screen.getByRole('list', { name: 'Vos événements' })).getAllByRole('listitem')).toHaveLength(1)
+  })
+
   it('affiche un état vide lorsqu’aucun événement n’existe', async () => {
     server.use(...createOrganizerHandlers(base, []))
     openPage()

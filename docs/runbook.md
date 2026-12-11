@@ -13,11 +13,11 @@
 
    Attendu : le fichier `.env` existe à la racine sans écraser une configuration locale existante.
 
-2. Installer et compiler le Back (nécessaire car le volume `./backend:/app` masque le `dist/` de l'image), puis démarrer la stack Docker (`eventhub-db`, `eventhub-api`, `eventhub-mailpit`, `eventhub-web`) :
+2. Démarrer la stack Docker (`eventhub-db`, `eventhub-api`, `eventhub-mailpit`, `eventhub-web`). L'API compile le Back au démarrage, après le montage du volume `./backend:/app` :
 
-       npm --prefix backend ci && npm --prefix backend run build && docker compose up -d --build
+       docker compose up -d --build
 
-   Attendu : le build NestJS réussit (`backend/dist` généré) et les 4 conteneurs démarrent et passent à l'état `Up` (`healthy` pour `db` et `api`).
+   Attendu : la compilation NestJS et les migrations réussissent, puis les 4 conteneurs démarrent et passent à l'état `Up` (`healthy` pour `db` et `api`).
 
 3. Vérifier l'état des conteneurs :
 
@@ -239,11 +239,11 @@
 
    Attendu : le tag apparaît sur le dépôt distant.
 
-3. Installer les dépendances, recompiler le Back et redémarrer les services avec la configuration cible :
+3. Reconstruire l'image et redémarrer les services avec la configuration cible :
 
-       npm --prefix backend ci && npm --prefix backend run build && docker compose up -d --build
+       docker compose up -d --build
 
-   Attendu : la compilation NestJS réussit et tous les conteneurs redémarrent sans erreur.
+   Attendu : la compilation NestJS et les migrations réussissent au démarrage, puis tous les conteneurs redémarrent sans erreur.
 
 4. Exécuter le contrôle de santé et un parcours critique (catalogue + connexion) :
 
@@ -270,11 +270,11 @@
 
    Attendu : aucune divergence de schéma bloquante (sinon exécuter `migration:revert` avec l'accord de **Kenzo** avant de redémarrer).
 
-4. Recompiler le Back sur cette version saine et relancer la stack :
+4. Reconstruire l'image sur cette version saine et relancer la stack :
 
-       npm --prefix backend ci && npm --prefix backend run build && docker compose up -d --build
+       docker compose up -d --build
 
-   Attendu : la compilation réussit et les conteneurs redémarrent sur la version antérieure stable.
+   Attendu : la compilation NestJS et les migrations réussissent et les conteneurs redémarrent sur la version antérieure stable.
 
 5. Contrôler le retour à la normale :
 

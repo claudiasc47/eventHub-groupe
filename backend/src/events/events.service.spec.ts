@@ -160,6 +160,24 @@ describe('EventsService', () => {
     expect(eventQuery.take).toHaveBeenCalledWith(20);
   });
 
+  it('lists published and suspended events for moderation', async () => {
+    const suspended = { ...event, status: 'SUSPENDED' };
+    eventQuery.getManyAndCount.mockResolvedValue([[suspended], 1]);
+
+    await expect(
+      service.findForModeration({ page: 1, pageSize: 20 }),
+    ).resolves.toMatchObject({
+      items: [{ id: 'event-id', status: 'SUSPENDED' }],
+      page: 1,
+      pageSize: 20,
+      total: 1,
+    });
+    expect(eventQuery.where).toHaveBeenCalledWith(
+      'event.status IN (:...statuses)',
+      { statuses: ['PUBLISHED', 'SUSPENDED'] },
+    );
+  });
+
   it('applies inclusive date-time bounds when ISO timestamps are provided', async () => {
     eventQuery.getManyAndCount.mockResolvedValue([[], 0]);
 
@@ -524,6 +542,28 @@ describe('EventsService', () => {
       service.remove('event-id', 'organizer-id'),
     ).resolves.toBeUndefined();
     expect(eventsRepository.delete).toHaveBeenCalledWith('event-id');
+  });
+
+  it('restores a suspended event to published', async () => {
+    eventQuery.getOne.mockResolvedValue({ ...event, status: 'SUSPENDED' });
+    eventsRepository.save.mockImplementation(async (updated) => updated);
+
+    await expect(service.unsuspend('event-id')).resolves.toMatchObject({
+      id: 'event-id',
+      status: 'PUBLISHED',
+    });
+    expect(eventsRepository.save).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'PUBLISHED' }),
+    );
+  });
+
+  it('rejects restoring an event that is not suspended', async () => {
+    eventQuery.getOne.mockResolvedValue({ ...event, status: 'DRAFT' });
+
+    await expect(service.unsuspend('event-id')).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(eventsRepository.save).not.toHaveBeenCalled();
   });
 
   it('refuses to delete an event owned by another organizer', async () => {
