@@ -37,7 +37,7 @@ export const Participant: Story = {
   beforeEach: sessionAs('participant'),
 }
 
-/** Ajoute « Mes événements » et « Créer un événement ». */
+/** Ajoute « Mes événements », « Statistiques » et « Créer un événement ». */
 export const Organisateur: Story = {
   beforeEach: sessionAs('organizer'),
 }
