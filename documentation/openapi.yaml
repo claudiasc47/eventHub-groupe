@@ -349,6 +349,52 @@ paths:
         "403":
           $ref: "#/components/responses/Forbidden"
 
+  /users/me/favorites:
+    get:
+      tags: [Events]
+      summary: Lister les événements publiés favoris du compte connecté
+      responses:
+        "200":
+          description: Événements classés du dernier ajout au plus ancien
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+
+  /users/me/favorites/{eventId}:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Uuid"
+    put:
+      tags: [Events]
+      summary: Ajouter un événement publié aux favoris du compte connecté
+      responses:
+        "204":
+          description: Favori ajouté ou déjà présent
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [Events]
+      summary: Retirer un événement des favoris du compte connecté
+      responses:
+        "204":
+          description: Favori retiré ou déjà absent
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+
   /me/events:
     get:
       tags: [Events]

@@ -3,14 +3,21 @@ import type { ApiError, Booking, BookingInput } from '../api/types'
 import { demoOrganizerEvents } from './organizer'
 import { createEventStore, type EventStore } from './store'
 
+function dateInDays(days: number, hour: number) {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  date.setHours(hour, 0, 0, 0)
+  return date.toISOString()
+}
+
 export const demoBookings: Booking[] = [
   {
     id: 'a1be1089-12ef-46d3-89ab-916db978cbb5',
     event: {
       id: 'b1be1089-12ef-46d3-89ab-916db978cbb5',
       name: 'Rencontres créatives',
-      startDate: '2026-12-15T18:00:00Z',
-      endDate: '2026-12-15T21:00:00Z',
+      startDate: dateInDays(5, 18),
+      endDate: dateInDays(5, 21),
       location: {
         id: 'c1be1089-12ef-46d3-89ab-916db978cbb5',
         name: 'La Maison des événements, Paris',
@@ -19,21 +26,36 @@ export const demoBookings: Booking[] = [
     },
     quantity: 2,
     status: 'CONFIRMED',
-    createdAt: '2026-11-23T08:00:00Z',
+    createdAt: dateInDays(-1, 8),
   },
   {
     id: 'a2be1089-12ef-46d3-89ab-916db978cbb5',
     event: {
       id: 'b2be1089-12ef-46d3-89ab-916db978cbb5',
       name: 'Atelier photographie',
-      startDate: '2026-12-20T13:00:00Z',
-      endDate: '2026-12-20T16:00:00Z',
+      startDate: dateInDays(-2, 13),
+      endDate: dateInDays(-2, 16),
       location: { id: 'c2be1089-12ef-46d3-89ab-916db978cbb5', name: 'Le Studio, Lyon' },
       status: 'PUBLISHED',
     },
     quantity: 1,
     status: 'CANCELLED',
-    createdAt: '2026-11-20T10:00:00Z',
+    createdAt: dateInDays(-4, 10),
+  },
+  {
+    id: 'a3be1089-12ef-46d3-89ab-916db978cbb5',
+    event: {
+      id: 'b3be1089-12ef-46d3-89ab-916db978cbb5',
+      name: 'Concert acoustique',
+      startDate: dateInDays(-7, 19),
+      endDate: dateInDays(-7, 22),
+      location: { id: 'c3be1089-12ef-46d3-89ab-916db978cbb5', name: 'Le Studio, Lyon' },
+      status: 'PUBLISHED',
+      cover: 'concert',
+    },
+    quantity: 1,
+    status: 'CONFIRMED',
+    createdAt: dateInDays(-11, 10),
   },
 ]
 

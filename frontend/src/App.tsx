@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { RequireRole } from './auth/RequireRole'
 import { Layout } from './components/Layout'
+import { FavoritesLayout } from './components/FavoritesLayout'
 import { AdminUsersPage } from './pages/AdminUsersPage'
 import { AdminModerationPage } from './pages/AdminModerationPage'
 import { CalendarPage } from './pages/CalendarPage'
@@ -11,6 +12,7 @@ import { LoginPage } from './pages/LoginPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
+import { FavoritesPage } from './pages/FavoritesPage'
 import { BookingsPage } from './pages/BookingsPage'
 import { OrganizerEventsPage } from './pages/OrganizerEventsPage'
 import { OrganizerStatsPage } from './pages/OrganizerStatsPage'
@@ -21,7 +23,11 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<CatalogPage />} />
+          <Route element={<FavoritesLayout />}>
+            <Route index element={<CatalogPage />} />
+            <Route path="me/favorites" element={<FavoritesPage />} />
+            <Route path="events/:id" element={<EventDetailPage />} />
+          </Route>
           <Route path="calendar" element={<CalendarPage />} />
           <Route path="register" element={<RegisterPage />} />
           <Route path="login" element={<LoginPage />} />
@@ -45,7 +51,6 @@ export default function App() {
           <Route path="me/bookings" element={<BookingsPage />} />
           <Route path="me/events" element={<OrganizerEventsPage />} />
           <Route path="me/stats" element={<OrganizerStatsPage />} />
-          <Route path="events/:id" element={<EventDetailPage />} />
           <Route path="events/:id/edit" element={<EditEventPage />} />
           <Route
             path="events/new"
