@@ -6,6 +6,7 @@ import type { Event } from '../api/types'
 import { useSessionToken } from '../auth/session'
 import { readBackLink } from '../components/backLink'
 import { EventBookingForm } from '../components/EventBookingForm'
+import { usePageTitle } from '../components/usePageTitle'
 
 const dates = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' })
 
@@ -35,6 +36,13 @@ export function EventDetailPage() {
 function EventDetail({ id, token }: { id: string; token: string | null }) {
   const [state, setState] = useState<EventState>({ kind: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  usePageTitle(
+    state.kind === 'ready'
+      ? state.event.name
+      : state.kind === 'missing'
+        ? 'Événement introuvable'
+        : 'Détail de l’événement',
+  )
 
   useEffect(() => {
     const controller = new AbortController()

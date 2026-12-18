@@ -14,8 +14,10 @@ import {
   type EventFormErrors,
   type EventFormValues,
 } from '../components/eventForm'
+import { usePageTitle } from '../components/usePageTitle'
 
 export function EventCreatePage() {
+  usePageTitle('Créer un événement')
   const reference = useReferenceData()
   const [created, setCreated] = useState<Event | null>(null)
 

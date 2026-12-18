@@ -4,6 +4,7 @@ import { api } from '../api/client'
 import { getApiError } from '../api/errors'
 import type { User } from '../api/types'
 import { clearSession, useSessionToken } from '../auth/session'
+import { usePageTitle } from '../components/usePageTitle'
 
 const profileFields = [
   ['pseudo', 'Pseudo'],
@@ -16,6 +17,7 @@ const profileFields = [
 ] as const satisfies ReadonlyArray<readonly [keyof User, string]>
 
 export function ProfilePage() {
+  usePageTitle('Profil')
   const token = useSessionToken()
   return token ? <Profile key={token} /> : <Navigate to="/login" replace />
 }

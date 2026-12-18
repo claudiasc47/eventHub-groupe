@@ -4,6 +4,7 @@ import { api, readToken } from '../api/client'
 import { getApiError } from '../api/errors'
 import type { Event, EventPage, NamedRef } from '../api/types'
 import { clearSession, useSessionToken } from '../auth/session'
+import { usePageTitle } from '../components/usePageTitle'
 
 const PAGE_SIZE = 20
 const eventDate = new Intl.DateTimeFormat('fr-FR', {
@@ -19,6 +20,7 @@ type PageState =
 type Feedback = { kind: 'status' | 'alert'; message: string }
 
 export function AdminModerationPage() {
+  usePageTitle('Modération et catégories')
   const token = useSessionToken()
   return token ? <AdminModeration token={token} key={token} /> : null
 }

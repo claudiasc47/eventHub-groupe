@@ -18,12 +18,17 @@ const firstDays = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'sho
 const longDays = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
 
 type CalendarGridProps = {
+  /** Mois affiché, au format `AAAA-MM` ; les autres jours sont grisés. */
   month: string
+  /** Semaines de la grille, du lundi au dimanche (voir `monthWeeks`). */
   weeks: string[][]
+  /** Événements regroupés par jour local (voir `groupByDay`). */
   eventsByDay: Map<string, Event[]>
+  /** Id du titre qui nomme le tableau. */
   labelledBy: string
 }
 
+/** Grille mensuelle : chaque événement est un lien vers son détail. */
 export function CalendarGrid({ month, weeks, eventsByDay, labelledBy }: CalendarGridProps) {
   const currentDay = today()
   return (

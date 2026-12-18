@@ -5,10 +5,13 @@ const dates = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: '
 
 type EventCardProps = {
   event: Event
+  /** Pastille au-dessus du titre, par exemple le statut. */
   badge?: ReactNode
+  /** Actions en bas de carte : liens ou boutons. */
   children: ReactNode
 }
 
+/** Carte d'un événement, à placer dans une liste (`ul`). */
 export function EventCard({ event, badge, children }: EventCardProps) {
   const { remainingSeats, capacity } = event
   return (

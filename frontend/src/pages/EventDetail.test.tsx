@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw/http'
 import { setupServer } from 'msw/node'
@@ -27,6 +27,7 @@ it('affiche le détail publié sans connexion', async () => {
   renderAt(`/events/${published.id}`)
   expect(screen.getByRole('status')).toHaveTextContent('Chargement de l’événement')
   expect(await screen.findByRole('heading', { name: published.name })).toBeInTheDocument()
+  await waitFor(() => expect(document.title).toBe(`${published.name} – EventHub`))
   expect(screen.getByText(published.description!)).toBeInTheDocument()
   expect(screen.getByText(published.location.name)).toBeInTheDocument()
   expect(screen.getByText(published.category.name)).toBeInTheDocument()

@@ -5,14 +5,18 @@ import { EventCard } from './EventCard'
 
 type CatalogResultsProps = {
   state: EventSearchState
+  /** Une nouvelle recherche est en cours : les résultats affichés sont les précédents. */
   isUpdating: boolean
+  /** Au moins un filtre actif : adapte le message quand la liste est vide. */
   isFiltered: boolean
   page: number
   onRetry: () => void
   onPage: (page: number) => void
+  /** Retire tous les filtres. */
   onReset: () => void
 }
 
+/** Résultats du catalogue : état de chargement, liste paginée ou message d'absence. */
 export function CatalogResults(props: CatalogResultsProps) {
   const { state, isUpdating, isFiltered, page, onRetry, onPage, onReset } = props
   const location = useLocation()

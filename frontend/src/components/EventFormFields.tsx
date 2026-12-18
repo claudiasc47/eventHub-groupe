@@ -8,11 +8,13 @@ type EventFormFieldsProps = {
   onChange: (name: EventField, value: string) => void
   locations: NamedRef[]
   categories: NamedRef[]
+  /** Lieu et catégorie actuels, gardés même s'ils ne sont plus proposés. */
   current?: { location: NamedRef; category: NamedRef }
 }
 
 type ControlElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
 
+/** Champs communs à la création et à la modification d'un événement. */
 export function EventFormFields({
   values,
   errors,
