@@ -1,3 +1,4 @@
+import { SuccessNotice } from '../components/SuccessNotice'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { api } from '../api/client'
@@ -5,13 +6,8 @@ import { getApiError } from '../api/errors'
 import type { Booking } from '../api/types'
 import { clearSession, useSessionToken } from '../auth/session'
 import { usePageTitle } from '../components/usePageTitle'
+import { EventPhoto } from '../components/EventPhoto'
 
-const venueImages = import.meta.glob('../assets/eventhub-venue.{webp,png,jpg}', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-}) as Record<string, string>
-const venueImage = Object.values(venueImages)[0]
 const dates = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' })
 
 export function BookingsPage() {
@@ -99,12 +95,11 @@ function Bookings() {
           <p>Retrouvez vos événements et gérez vos places en toute simplicité.</p>
           <Link className="button-link" to="/">Explorer le catalogue</Link>
         </div>
-        {venueImage && <img src={venueImage} alt="" width="1672" height="941" decoding="async" />}
       </header>
       {import.meta.env.DEV && import.meta.env.VITE_MOCK_BOOKINGS === 'true' && (
         <p className="demo-notice">Mode démonstration : ces réservations sont simulées.</p>
       )}
-      {notice && <p role="status" className="success-notice">{notice}</p>}
+      {notice && <SuccessNotice key={notice} message={notice} />}
       {loading ? <p role="status">Chargement des réservations…</p> : error ? (
         <div className="state-panel"><p role="alert">{error}</p>
           <button onClick={() => {
@@ -122,6 +117,7 @@ function Bookings() {
         <ul className="booking-list" aria-label="Vos réservations">
           {bookings.map((booking) => (
             <li key={booking.id} className="booking-card">
+              <EventPhoto event={booking.event} />
               <div className="booking-card-heading">
                 <span className={`booking-badge ${booking.status === 'CANCELLED' ? 'cancelled' : ''}`}>
                   {booking.status === 'CONFIRMED' ? 'Confirmée' : 'Annulée'}

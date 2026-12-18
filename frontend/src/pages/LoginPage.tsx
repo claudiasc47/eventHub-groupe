@@ -44,7 +44,7 @@ export function LoginPage() {
   }
 
   return (
-    <section className="auth-page">
+    <section className="auth-page login-page">
       <h1>Connexion</h1>
       <form className="auth-form" onSubmit={login}>
         <div>

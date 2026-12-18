@@ -1,3 +1,4 @@
+import { EventPhoto } from '../components/EventPhoto'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api/client'
@@ -25,7 +26,8 @@ export function EventCreatePage() {
     return (
       <section className="form-page">
         <h1>Créer un événement</h1>
-        <p role="status">Événement « {created.name} » créé en brouillon.</p>
+        <EventPhoto event={created} />
+        <p className="success-notice" role="status">Événement « {created.name} » créé en brouillon.</p>
         <p>Il n’apparaîtra dans le catalogue qu’après sa publication.</p>
         <p>
           <Link to={`/events/${created.id}/edit`}>Modifier ou publier l’événement</Link>

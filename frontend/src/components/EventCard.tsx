@@ -1,3 +1,5 @@
+import { EventPhoto } from './EventPhoto'
+import { Icon } from './Icon'
 import type { ReactNode } from 'react'
 import type { Event } from '../api/types'
 
@@ -16,19 +18,31 @@ export function EventCard({ event, badge, children }: EventCardProps) {
   const { remainingSeats, capacity } = event
   return (
     <li className="booking-card event-card">
-      {badge}
+      <div className="card-cover">
+        <EventPhoto event={event} />
+        <time className="date-stamp" dateTime={event.startDate} aria-hidden="true">
+          <b>{String(new Date(event.startDate).getDate()).padStart(2, '0')}</b>
+          {new Date(event.startDate)
+            .toLocaleDateString('fr-FR', { month: 'short' })
+            .replace('.', '')}
+        </time>
+        {badge}
+      </div>
+      <span className="category-label">{event.category.name}</span>
       <h2>{event.name}</h2>
       {event.description && <p className="event-description">{event.description}</p>}
-      <p>
+      <p className="event-meta">
+        <Icon name="calendar" />
         <time dateTime={event.startDate}>{dates.format(new Date(event.startDate))}</time>
       </p>
-      <p>
+      <p className="event-end">
         Jusqu’au <time dateTime={event.endDate}>{dates.format(new Date(event.endDate))}</time>
       </p>
-      <p>
-        {event.location.name} · {event.category.name}
+      <p className="event-meta">
+        <Icon name="pin" />
+        {event.location.name}
       </p>
-      <p>
+      <p className={remainingSeats ? 'availability' : 'availability full'}>
         {remainingSeats === 0 ? (
           <strong>Complet</strong>
         ) : (

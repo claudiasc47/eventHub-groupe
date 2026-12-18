@@ -98,6 +98,128 @@ export interface paths {
                 };
                 400: components["responses"]["ValidationError"];
                 401: components["responses"]["Unauthenticated"];
+                /** @description Adresse email non vérifiée (`EMAIL_NOT_VERIFIED`) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        /**
+                         * @example {
+                         *       "statusCode": 403,
+                         *       "code": "EMAIL_NOT_VERIFIED",
+                         *       "message": "Veuillez confirmer votre adresse email avant de vous connecter."
+                         *     }
+                         */
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/verify-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirmer une adresse email via le jeton reçu par mail */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["VerifyEmailInput"];
+                };
+            };
+            responses: {
+                /** @description Adresse email confirmée */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            verified: boolean;
+                        };
+                    };
+                };
+                /** @description Jeton invalide ou expiré (`INVALID_VERIFICATION_TOKEN`) ou erreur de validation */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        /**
+                         * @example {
+                         *       "statusCode": 400,
+                         *       "code": "INVALID_VERIFICATION_TOKEN",
+                         *       "message": "Lien de vérification invalide ou expiré."
+                         *     }
+                         */
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/resend-verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Renvoyer un lien de vérification d'email
+         * @description Réponse neutre en `200` pour ne pas divulguer l'existence d'un compte (anti-énumération, cooldown de 60 s).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ResendVerificationInput"];
+                };
+            };
+            responses: {
+                /** @description Demande traitée */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example Si un compte non vérifié existe pour cet email, un nouveau lien a été envoyé. */
+                            message: string;
+                        };
+                    };
+                };
+                400: components["responses"]["ValidationError"];
             };
         };
         delete?: never;
@@ -318,6 +440,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Événements publiés et suspendus pour la modération
+         * @description Réservé au rôle `admin`. Les brouillons ne sont pas inclus.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                    sort?: "startDate:asc" | "startDate:desc";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Événements à modérer */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EventPage"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/events": {
         parameters: {
             query?: never;
@@ -509,6 +676,120 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
+            };
+        };
+        trace?: never;
+    };
+    "/events/{id}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identifiant de l'événement (UUID). */
+                id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Suspendre un événement publié
+         * @description Réservé au rôle `admin`. Seul un événement `PUBLISHED` peut être suspendu.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Identifiant de l'événement (UUID). */
+                    id: components["parameters"]["EventId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Événement suspendu */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Event"];
+                    };
+                };
+                /** @description Transition de statut interdite */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        trace?: never;
+    };
+    "/events/{id}/unsuspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identifiant de l'événement (UUID). */
+                id: components["parameters"]["EventId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Rétablir un événement suspendu
+         * @description Réservé au rôle `admin`. Rétablit l'événement au statut `PUBLISHED`.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Identifiant de l'événement (UUID). */
+                    id: components["parameters"]["EventId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Événement republié */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Event"];
+                    };
+                };
+                /** @description L'événement n'est pas suspendu */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
             };
         };
         trace?: never;
@@ -750,11 +1031,172 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /**
+         * Créer une catégorie
+         * @description Réservé au rôle `admin`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CategoryInput"];
+                };
+            };
+            responses: {
+                /** @description Catégorie créée */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NamedRef"];
+                    };
+                };
+                400: components["responses"]["ValidationError"];
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+                /** @description Une catégorie porte déjà ce nom */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Identifiant de la catégorie (UUID). */
+                id: components["parameters"]["CategoryId"];
+            };
+            cookie?: never;
+        };
+        /** Détail d'une catégorie */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Identifiant de la catégorie (UUID). */
+                    id: components["parameters"]["CategoryId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Catégorie */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NamedRef"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        /**
+         * Supprimer une catégorie
+         * @description Réservé au rôle `admin`. Une catégorie utilisée par un événement ne peut pas être supprimée.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Identifiant de la catégorie (UUID). */
+                    id: components["parameters"]["CategoryId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Catégorie supprimée */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                /** @description La catégorie est utilisée par un événement */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Renommer une catégorie
+         * @description Réservé au rôle `admin`.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Identifiant de la catégorie (UUID). */
+                    id: components["parameters"]["CategoryId"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CategoryUpdate"];
+                };
+            };
+            responses: {
+                /** @description Catégorie mise à jour */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NamedRef"];
+                    };
+                };
+                400: components["responses"]["ValidationError"];
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                /** @description Une catégorie porte déjà ce nom */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
 }
@@ -776,7 +1218,7 @@ export interface components {
         /** @enum {string} */
         Role: "participant" | "organizer" | "admin";
         /** @enum {string} */
-        EventStatus: "DRAFT" | "PUBLISHED";
+        EventStatus: "DRAFT" | "PUBLISHED" | "SUSPENDED";
         /** @enum {string} */
         BookingStatus: "CONFIRMED" | "CANCELLED";
         RegisterInput: {
@@ -812,6 +1254,13 @@ export interface components {
             birthDate: components["schemas"]["DateOnly"] | null;
             role: components["schemas"]["Role"];
         };
+        VerifyEmailInput: {
+            token: string;
+        };
+        ResendVerificationInput: {
+            /** Format: email */
+            email: string;
+        };
         RoleInput: {
             role: components["schemas"]["Role"];
         };
@@ -819,8 +1268,17 @@ export interface components {
             id: components["schemas"]["Uuid"];
             name: string;
         };
+        CategoryInput: {
+            name: string;
+        };
+        CategoryUpdate: {
+            name?: string;
+        };
+        /** @enum {string|null} */
+        EventCover: "atelier_photo" | "atelier_sculpture" | "concert" | "salle_conference" | "salle_creativite" | "salle_reunion" | null;
         /** @description Contrainte non exprimable en schéma : `endDate >= startDate`. */
         EventInput: {
+            cover?: components["schemas"]["EventCover"];
             name: string;
             description?: string | null;
             startDate: components["schemas"]["DateTime"];
@@ -831,6 +1289,7 @@ export interface components {
         };
         /** @description Champs modifiables de `EventInput`, en partie. Contrainte `endDate >= startDate` vérifiée côté serveur. */
         EventUpdate: {
+            cover?: components["schemas"]["EventCover"];
             name?: string;
             description?: string | null;
             startDate?: components["schemas"]["DateTime"];
@@ -846,6 +1305,7 @@ export interface components {
         LocationSummary: components["schemas"]["NamedRef"];
         CategorySummary: components["schemas"]["NamedRef"];
         Event: {
+            cover?: components["schemas"]["EventCover"];
             id: components["schemas"]["Uuid"];
             name: string;
             description: string | null;
@@ -859,6 +1319,7 @@ export interface components {
             organizerId: components["schemas"]["Uuid"];
         };
         EventSummary: {
+            cover?: components["schemas"]["EventCover"];
             id: components["schemas"]["Uuid"];
             name: string;
             startDate: components["schemas"]["DateTime"];
@@ -883,7 +1344,7 @@ export interface components {
             createdAt: components["schemas"]["DateTime"];
         };
         /** @enum {string} */
-        ErrorCode: "VALIDATION_ERROR" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "EMAIL_ALREADY_USED" | "INSUFFICIENT_SEATS" | "ACTIVE_BOOKINGS" | "CAPACITY_BELOW_RESERVED";
+        ErrorCode: "VALIDATION_ERROR" | "UNAUTHENTICATED" | "EMAIL_NOT_VERIFIED" | "INVALID_VERIFICATION_TOKEN" | "FORBIDDEN" | "NOT_FOUND" | "EMAIL_ALREADY_USED" | "INSUFFICIENT_SEATS" | "ACTIVE_BOOKINGS" | "CAPACITY_BELOW_RESERVED";
         FieldError: {
             field: string;
             message: string;
@@ -974,6 +1435,8 @@ export interface components {
         UserId: components["schemas"]["Uuid"];
         /** @description Identifiant de l'événement (UUID). */
         EventId: components["schemas"]["Uuid"];
+        /** @description Identifiant de la catégorie (UUID). */
+        CategoryId: components["schemas"]["Uuid"];
         /** @description Identifiant de la réservation (UUID). */
         BookingId: components["schemas"]["Uuid"];
     };

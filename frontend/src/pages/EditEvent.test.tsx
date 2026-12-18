@@ -193,6 +193,22 @@ describe('Modification et publication', () => {
     expect(patch).not.toHaveBeenCalled()
   })
 
+  it('permet de revenir à la couverture automatique sans modifier les autres champs', async () => {
+    server.resetHandlers(...createOrganizerHandlers(base, [{ ...draft, cover: 'concert' }]))
+    let body: unknown
+    server.use(http.patch(`${base}/events/:id`, async ({ request }) => {
+      body = await request.json()
+      return HttpResponse.json({ ...draft, cover: null })
+    }))
+    const { user } = openPage()
+    await user.click(await screen.findByRole('button', { name: 'Revenir au choix automatique' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }))
+    await screen.findByText('Vos modifications sont enregistrées.')
+    expect(body).toEqual({ cover: null })
+    await user.click(screen.getByRole('button', { name: 'Fermer la notification' }))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
   it('annule la confirmation de publication sans requête', async () => {
     const patch = vi.fn()
     server.use(http.patch(`${base}/events/:id`, () => { patch(); return HttpResponse.json(draft) }))
