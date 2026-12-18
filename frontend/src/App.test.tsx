@@ -54,6 +54,13 @@ describe('App', () => {
     await waitFor(() => expect(document.title).toBe('Page introuvable – EventHub'))
   })
 
+  it('titre la page de modération', async () => {
+    localStorage.setItem('token', 'admin-token')
+    localStorage.setItem('role', 'admin')
+    renderAt('/admin/moderation')
+    await waitFor(() => expect(document.title).toBe('Modération et catégories – EventHub'))
+  })
+
   it('titre l’accès refusé quand le rôle ne convient pas', async () => {
     localStorage.setItem('token', 'participant-token')
     localStorage.setItem('role', 'participant')
