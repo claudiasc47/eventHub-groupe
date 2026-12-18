@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useLocation } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { api } from '../api/client'
 import { getApiError } from '../api/errors'
 import type { Event, User } from '../api/types'
@@ -18,6 +18,11 @@ export function OrganizerEventsPage() {
 
 function OrganizerEvents() {
   const location = useLocation()
+  const navigate = useNavigate()
+  const [deletedEvent] = useState<string | undefined>(() => location.state?.deletedEvent)
+  useEffect(() => {
+    if (location.state?.deletedEvent) navigate('.', { replace: true, state: null })
+  }, [location.state, navigate])
   const [events, setEvents] = useState<Event[]>([])
   const [loading, setLoading] = useState(true)
   const [forbidden, setForbidden] = useState(false)
@@ -70,6 +75,7 @@ function OrganizerEvents() {
           {!loading && !forbidden && !error && <Link className="button-link" to="/events/new">Créer un événement</Link>}
         </div>
       </header>
+      {deletedEvent && <p className="success-notice" role="status">« {deletedEvent} » a été supprimé.</p>}
       {import.meta.env.DEV && import.meta.env.VITE_MOCK_ORGANIZER === 'true' && (
         <p className="demo-notice">Mode démonstration : le compte organisateur et ses événements sont simulés.</p>
       )}
