@@ -35,6 +35,52 @@ it('affiche le détail publié sans connexion', async () => {
   expect(document.querySelector(`time[datetime="${published.startDate}"]`)).toBeInTheDocument()
   expect(document.querySelector(`time[datetime="${published.endDate}"]`)).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Retour au catalogue' })).toHaveAttribute('href', '/')
+  expect(
+    screen.getByRole('link', { name: 'Se connecter pour signaler cet événement' }),
+  ).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Envoyer le signalement' })).not.toBeInTheDocument()
+})
+
+it('valide le motif et envoie un signalement authentifié', async () => {
+  localStorage.setItem('token', 'participant-token')
+  const user = userEvent.setup()
+  let payload: unknown
+  let authorization: string | null = null
+  server.use(
+    http.post(`${base}/events/${published.id}/reports`, async ({ request }) => {
+      payload = await request.json()
+      authorization = request.headers.get('Authorization')
+      return HttpResponse.json({}, { status: 201 })
+    }),
+  )
+  renderAt(`/events/${published.id}`)
+  await user.click(await screen.findByRole('button', { name: 'Signaler cet événement' }))
+  await user.click(screen.getByRole('button', { name: 'Envoyer le signalement' }))
+  expect(screen.getByRole('alert')).toHaveTextContent('Saisissez un motif')
+  expect(payload).toBeUndefined()
+  await user.type(screen.getByLabelText('Motif du signalement'), '  Description trompeuse  ')
+  await user.click(screen.getByRole('button', { name: 'Envoyer le signalement' }))
+  expect(
+    await screen.findByText('Votre signalement a été transmis à la modération.'),
+  ).toBeInTheDocument()
+  expect(payload).toEqual({ reason: 'Description trompeuse' })
+  expect(authorization).toBe('Bearer participant-token')
+})
+
+it('affiche le doublon provenant du backend', async () => {
+  localStorage.setItem('token', 'participant-token')
+  const user = userEvent.setup()
+  server.use(
+    http.post(
+      `${base}/events/${published.id}/reports`,
+      () => new HttpResponse(null, { status: 409 }),
+    ),
+  )
+  renderAt(`/events/${published.id}`)
+  await user.click(await screen.findByRole('button', { name: 'Signaler cet événement' }))
+  await user.type(screen.getByLabelText('Motif du signalement'), 'Lieu incorrect')
+  await user.click(screen.getByRole('button', { name: 'Envoyer le signalement' }))
+  expect(await screen.findByText('Vous avez déjà signalé cet événement.')).toBeInTheDocument()
 })
 
 it.each([draft.id, 'e3be1089-12ef-46d3-89ab-916db978cbb5'])(

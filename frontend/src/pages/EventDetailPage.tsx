@@ -7,6 +7,7 @@ import type { Event } from '../api/types'
 import { useSessionToken } from '../auth/session'
 import { readBackLink } from '../components/backLink'
 import { EventBookingForm } from '../components/EventBookingForm'
+import { EventReportForm } from '../components/EventReportForm'
 import { FavoriteButton } from '../components/FavoriteButton'
 import { usePageTitle } from '../components/usePageTitle'
 
@@ -157,6 +158,7 @@ function EventDetail({ id, token }: { id: string; token: string | null }) {
           }}
         />
       )}
+      {event.status === 'PUBLISHED' && <EventReportForm eventId={event.id} token={token} />}
     </article>
   )
 }
