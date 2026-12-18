@@ -14,12 +14,19 @@ export class ReportsService {
     @InjectRepository(Event) private readonly events: Repository<Event>,
   ) {}
 
-  async findEventsToModerate(period: Pick<ReportsQueryDto, 'from' | 'to'> = {}) {
+  async findEventsToModerate(
+    period: Pick<ReportsQueryDto, 'from' | 'to'> = {},
+  ) {
     if (period.from && period.to && period.from > period.to) {
       throw new BadRequestException({
         code: 'VALIDATION_ERROR',
         message: 'Certaines données sont invalides.',
-        details: [{ field: 'to', message: 'La date de fin doit suivre la date de début.' }],
+        details: [
+          {
+            field: 'to',
+            message: 'La date de fin doit suivre la date de début.',
+          },
+        ],
       });
     }
 
@@ -32,7 +39,9 @@ export class ReportsService {
       .where('event.status = :status', { status: 'PUBLISHED' });
 
     if (period.from) {
-      query.andWhere('report.createdAt >= :from', { from: `${period.from}T00:00:00.000Z` });
+      query.andWhere('report.createdAt >= :from', {
+        from: `${period.from}T00:00:00.000Z`,
+      });
     }
     if (period.to) {
       const nextDay = new Date(`${period.to}T00:00:00.000Z`);
@@ -43,7 +52,11 @@ export class ReportsService {
     const rows = await query
       .groupBy('report.event_id')
       .orderBy('COUNT(*)', 'DESC')
-      .getRawMany<{ eventId: string; reportCount: string; lastReportedAt: Date }>();
+      .getRawMany<{
+        eventId: string;
+        reportCount: string;
+        lastReportedAt: Date;
+      }>();
 
     if (rows.length === 0) return [];
 
@@ -107,7 +120,10 @@ export class ReportsService {
     });
 
     if (!event || String(event.status) !== 'PUBLISHED') {
-      throw new NotFoundException({ code: 'NOT_FOUND', message: 'Événement introuvable.' });
+      throw new NotFoundException({
+        code: 'NOT_FOUND',
+        message: 'Événement introuvable.',
+      });
     }
 
     const alreadyReported = await this.reports.existsBy({
@@ -139,7 +155,10 @@ export class ReportsService {
 
   async findByEvent(eventId: string) {
     if (!(await this.events.existsBy({ id: eventId }))) {
-      throw new NotFoundException({ code: 'NOT_FOUND', message: 'Événement introuvable.' });
+      throw new NotFoundException({
+        code: 'NOT_FOUND',
+        message: 'Événement introuvable.',
+      });
     }
 
     const list = await this.reports.find({

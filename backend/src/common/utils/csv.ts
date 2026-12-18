@@ -12,6 +12,8 @@ export function toCsv(
   header: string[],
   rows: Array<Array<string | number | null>>,
 ): string {
-  const lines = [header, ...rows].map((row) => row.map(csvCell).join(SEPARATOR));
+  const lines = [header, ...rows].map((row) =>
+    row.map(csvCell).join(SEPARATOR),
+  );
   return '\uFEFF' + lines.join('\r\n') + '\r\n';
 }

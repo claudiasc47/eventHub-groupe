@@ -546,8 +546,8 @@ describe('EventsService', () => {
 
   it('restores a suspended event to published', async () => {
     eventQuery.getOne.mockResolvedValue({ ...event, status: 'SUSPENDED' });
-    eventsRepository.save.mockImplementation((updated: Record<string, unknown>) =>
-      Promise.resolve(updated),
+    eventsRepository.save.mockImplementation(
+      (updated: Record<string, unknown>) => Promise.resolve(updated),
     );
 
     await expect(service.unsuspend('event-id')).resolves.toMatchObject({

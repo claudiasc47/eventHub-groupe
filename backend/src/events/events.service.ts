@@ -386,6 +386,4 @@ export class EventsService {
       organizerId: event.organizer.id,
     };
   }
-
-  
 }
