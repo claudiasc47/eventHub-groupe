@@ -50,6 +50,7 @@ export function Layout() {
           )}
           {token ? (
             <>
+              <NavLink to="/me/favorites">Mes favoris</NavLink>
               <NavLink to="/me/bookings">Mes réservations</NavLink>
               <NavLink className="account-link" to="/profile">
                 Profil

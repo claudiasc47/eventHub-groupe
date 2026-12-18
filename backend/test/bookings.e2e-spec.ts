@@ -156,6 +156,66 @@ describe('Bookings E2E & Concurrency (#106 / #121)', () => {
     }
   });
 
+  it('protège les favoris et valide les identifiants', async () => {
+    const api = request(app.getHttpServer());
+    const path = '/api/users/me/favorites';
+    await api.get(path).expect(401);
+    await api.put(path + '/invalid').expect(401);
+    await api.delete(path + '/invalid').expect(401);
+    await api
+      .put(path + '/invalid')
+      .auth(userAToken, { type: 'bearer' })
+      .expect(400);
+    await api
+      .delete(path + '/invalid')
+      .auth(userAToken, { type: 'bearer' })
+      .expect(400);
+  });
+
+  it('isole les favoris, exclut les brouillons et empêche les doublons concurrents', async () => {
+    const api = request(app.getHttpServer());
+    const path = '/api/users/me/favorites';
+    const created = await api
+      .post('/api/events')
+      .auth(organizerToken, { type: 'bearer' })
+      .send({
+        name: 'E2E Test Event - Favoris',
+        startDate: new Date(Date.now() + 86400000).toISOString(),
+        endDate: new Date(Date.now() + 90000000).toISOString(),
+        capacity: 5,
+        locationId,
+        categoryId,
+      })
+      .expect(201);
+    const { id } = created.body as EventResponseBody;
+    const url = path + '/' + id;
+    const add = () => api.put(url).auth(userAToken, { type: 'bearer' });
+    const remove = (token: string) =>
+      api.delete(url).auth(token, { type: 'bearer' });
+    const list = (token: string) =>
+      api.get(path).auth(token, { type: 'bearer' });
+    await add().expect(404);
+    await api
+      .patch('/api/events/' + id)
+      .auth(organizerToken, { type: 'bearer' })
+      .send({ status: 'PUBLISHED' })
+      .expect(200);
+    await Promise.all([add().expect(204), add().expect(204)]);
+    await list(userBToken).expect(200, []);
+    await remove(userBToken).expect(204);
+    const result = await list(userAToken).expect(200);
+    expect(result.body).toEqual([
+      expect.objectContaining({ id, status: 'PUBLISHED', remainingSeats: 5 }),
+    ]);
+    await dataSource.getRepository(Event).update(id, { status: 'SUSPENDED' });
+    await list(userAToken).expect(200, []);
+    await add().expect(404);
+    await remove(userAToken).expect(204);
+    await remove(userAToken).expect(204);
+    await dataSource.getRepository(Event).update(id, { status: 'PUBLISHED' });
+    await list(userAToken).expect(200, []);
+  });
+
   it('prevents overbooking on concurrent requests for the last seat (201 vs 409) and keeps cancellation idempotent', async () => {
     const startDate = new Date(Date.now() + 86_400_000).toISOString();
     const endDate = new Date(Date.now() + 90_000_000).toISOString();

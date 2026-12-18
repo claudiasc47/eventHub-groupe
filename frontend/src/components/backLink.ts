@@ -5,6 +5,7 @@ export type BackLink = { to: string; label: string }
 
 const LABELS = new Map([
   ['/', 'Retour au catalogue'],
+  ['/me/favorites', 'Retour à mes favoris'],
   ['/calendar', 'Retour au calendrier'],
   ['/me/events', 'Retour à mes événements'],
 ])

@@ -821,6 +821,35 @@ dialog::backdrop {
   background: linear-gradient(160deg, #04162b40, transparent 55%);
   pointer-events: none;
 }
+.favorite.compact {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #0c2142;
+  box-shadow: 0 3px 14px #0002;
+}
+.favorite.compact:is(:hover, [aria-pressed='true']) {
+  background: #0c2142;
+  color: #94dbff;
+}
+.favorite[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.card-cover .favorite-error {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  left: 0;
+  padding: 0.5rem;
+  background: var(--surface);
+  color: var(--danger);
+}
 .date-stamp,
 .card-cover .booking-badge {
   position: absolute;
@@ -1215,7 +1244,7 @@ dialog[open],
     background-position: -180% 0;
   }
 }
-@media (max-width: 1150px) {
+@media (max-width: 1340px) {
   .site-header:has(.logout) {
     flex-wrap: wrap;
     justify-content: space-between;

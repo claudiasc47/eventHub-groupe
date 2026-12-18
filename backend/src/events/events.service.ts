@@ -16,6 +16,7 @@ import { CreateEventDto } from './dto/create-event.dto';
 import { FilterEventDto } from './dto/filter-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { Event } from './event.entity';
+import { Favorite } from './favorite.entity';
 
 type EventResponse = {
   id: string;
@@ -291,6 +292,44 @@ export class EventsService {
 
     event.status = 'PUBLISHED';
     return this.toResponse(await this.eventsRepository.save(event));
+  }
+
+  async listFavorites(userId: string): Promise<EventResponse[]> {
+    const events = await this.eventsRepository
+      .createQueryBuilder('event')
+      .innerJoin(Favorite, 'favorite', 'favorite.eventId = event.id')
+      .innerJoinAndSelect('event.location', 'location')
+      .innerJoinAndSelect('event.category', 'category')
+      .innerJoin('event.organizer', 'organizer')
+      .addSelect('organizer.id')
+      .where('favorite.userId = :userId', { userId })
+      .andWhere('event.status = :status', { status: 'PUBLISHED' })
+      .orderBy('favorite.createdAt', 'DESC')
+      .addOrderBy('event.id', 'ASC')
+      .getMany();
+    return events.map((event) => this.toResponse(event));
+  }
+
+  async addFavorite(userId: string, eventId: string): Promise<void> {
+    await this.eventsRepository.manager.transaction(async (manager) => {
+      const event = await manager.findOne(Event, {
+        select: { id: true },
+        where: { id: eventId, status: 'PUBLISHED' },
+        lock: { mode: 'pessimistic_read' },
+      });
+      if (!event) throw new NotFoundException('Événement introuvable.');
+      await manager
+        .createQueryBuilder()
+        .insert()
+        .into(Favorite)
+        .values({ userId, eventId })
+        .orIgnore()
+        .execute();
+    });
+  }
+
+  async removeFavorite(userId: string, eventId: string): Promise<void> {
+    await this.eventsRepository.manager.delete(Favorite, { userId, eventId });
   }
 
   async findByOrganizer(organizerId: string): Promise<EventResponse[]> {

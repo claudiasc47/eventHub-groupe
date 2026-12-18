@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import App from '../App'
 import { createAuthHandlers, demoPassword, demoUser } from '../mocks/auth'
 import { createBookingHandlers } from '../mocks/bookings'
+import { createFavoriteHandlers } from '../mocks/favorites'
 import { createOrganizerHandlers, demoOrganizer, demoOrganizerEvents } from '../mocks/organizer'
 import { createEventStore, type EventStore } from '../mocks/store'
 
@@ -20,9 +21,21 @@ let store: EventStore
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 beforeEach(() => {
   localStorage.clear()
-  store = createEventStore(demoOrganizerEvents)
+  const tomorrow = Date.now() + 86_400_000
+  store = createEventStore(
+    demoOrganizerEvents.map((event) =>
+      event.id === published.id
+        ? {
+            ...event,
+            startDate: new Date(tomorrow).toISOString(),
+            endDate: new Date(tomorrow + 3_600_000).toISOString(),
+          }
+        : event,
+    ),
+  )
   server.resetHandlers(
     ...createAuthHandlers(base),
+    ...createFavoriteHandlers(base, store),
     ...createOrganizerHandlers(base, demoOrganizerEvents, demoOrganizer, store),
     ...createBookingHandlers(base, [], store),
   )

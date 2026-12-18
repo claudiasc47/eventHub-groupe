@@ -1,8 +1,5 @@
-import { Link, useLocation } from 'react-router'
 import type { EventSearchState } from '../api/useEventSearch'
-import { toBackState } from './backLink'
-import { Icon } from './Icon'
-import { EventCard } from './EventCard'
+import { CatalogCard } from './CatalogCard'
 
 type CatalogResultsProps = {
   state: EventSearchState
@@ -20,7 +17,6 @@ type CatalogResultsProps = {
 /** Résultats du catalogue : état de chargement, liste paginée ou message d'absence. */
 export function CatalogResults(props: CatalogResultsProps) {
   const { state, isUpdating, isFiltered, page, onRetry, onPage, onReset } = props
-  const location = useLocation()
   if (state.status === 'loading')
     return (
       <div className="catalog-results">
@@ -76,16 +72,7 @@ export function CatalogResults(props: CatalogResultsProps) {
       ) : (
         <ul className="booking-list" aria-label="Événements">
           {items.map((event) => (
-            <EventCard key={event.id} event={event}>
-              <Link
-                className="button-link"
-                to={`/events/${event.id}`}
-                state={toBackState(location)}
-                aria-label={`Voir le détail : ${event.name}`}
-              >
-                Voir le détail <Icon name="arrow" />
-              </Link>
-            </EventCard>
+            <CatalogCard key={event.id} event={event} />
           ))}
         </ul>
       )}

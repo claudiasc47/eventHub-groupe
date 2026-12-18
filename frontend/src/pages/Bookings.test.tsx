@@ -35,6 +35,33 @@ function openBookings() {
 }
 
 describe('Mes réservations', () => {
+  it('sépare les événements terminés des réservations annulées et à venir', async () => {
+    const { user } = openBookings()
+    await user.click(await screen.findByRole('button', { name: 'Historique' }))
+    const list = screen.getByRole('list', { name: 'Vos réservations' })
+    expect(list).toHaveTextContent('Concert acoustique')
+    expect(list).toHaveTextContent('Événement terminé')
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1)
+    expect(within(list).queryByRole('button', { name: /Annuler la réservation/ })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Annulées' }))
+    expect(list).toHaveTextContent('Atelier photographie')
+    expect(list).not.toHaveTextContent('Concert acoustique')
+    await user.click(screen.getByRole('button', { name: 'À venir et en cours' }))
+    expect(list).toHaveTextContent('Rencontres créatives')
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1)
+  })
+
+  it('classe par date de fin et garde les événements en cours hors de l’historique', async () => {
+    const past = demoBookings[2]
+    const older = { ...past, id: 'older', event: { ...past.event, name: 'Archive', startDate: '2000-01-01T10:00:00Z', endDate: '2000-01-01T11:00:00Z' } }
+    const ongoing = { ...demoBookings[0], event: { ...demoBookings[0].event, startDate: past.event.startDate } }
+    server.use(...createBookingHandlers(base, [older, ongoing, past]))
+    const { user } = openBookings()
+    await user.click(await screen.findByRole('button', { name: 'Historique' }))
+    const list = screen.getByRole('list', { name: 'Vos réservations' })
+    expect(within(list).getAllByRole('heading').map((node) => node.textContent)).toEqual(['Concert acoustique', 'Archive'])
+  })
+
   it('affiche le chargement, les réservations triées et leur statut avec le jeton', async () => {
     let authorization: string | null = null
     server.use(http.get(`${base}/me/bookings`, async ({ request }) => {
