@@ -39,6 +39,7 @@ export function Layout() {
           {token && role === 'organizer' && (
             <>
               <NavLink to="/me/events">Mes événements</NavLink>
+              <NavLink to="/me/stats">Statistiques</NavLink>
               <NavLink to="/events/new">Créer un événement</NavLink>
             </>
           )}

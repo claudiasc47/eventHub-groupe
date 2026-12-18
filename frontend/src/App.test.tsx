@@ -71,6 +71,7 @@ describe('App', () => {
   it('n’affiche « Créer un événement » qu’aux organisateurs', () => {
     renderAt('/')
     expect(screen.queryByRole('link', { name: 'Créer un événement' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Statistiques' })).not.toBeInTheDocument()
   })
 
   it('affiche « Créer un événement » à un organisateur connecté', () => {
@@ -79,6 +80,7 @@ describe('App', () => {
     renderAt('/')
 
     expect(screen.getByRole('link', { name: 'Créer un événement' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Statistiques' })).toHaveAttribute('href', '/me/stats')
   })
 
   it('affiche la page introuvable pour une route inconnue', () => {

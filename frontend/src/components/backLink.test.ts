@@ -25,6 +25,13 @@ describe('backLink', () => {
     })
   })
 
+  it('revient aux statistiques', () => {
+    expect(readBackLink(toBackState({ pathname: '/me/stats', search: '' }))).toEqual({
+      to: '/me/stats',
+      label: 'Retour aux statistiques',
+    })
+  })
+
   it('revient au catalogue sans origine connue', () => {
     expect(readBackLink(null)).toEqual(catalogue)
     expect(readBackLink({ bookingEventId: 'x' })).toEqual(catalogue)

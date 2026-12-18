@@ -15,6 +15,7 @@ import { RegisterPage } from './pages/RegisterPage'
 import { FavoritesPage } from './pages/FavoritesPage'
 import { BookingsPage } from './pages/BookingsPage'
 import { OrganizerEventsPage } from './pages/OrganizerEventsPage'
+import { OrganizerStatsPage } from './pages/OrganizerStatsPage'
 import { EditEventPage } from './pages/EditEventPage'
 
 export default function App() {
@@ -49,6 +50,7 @@ export default function App() {
           />
           <Route path="me/bookings" element={<BookingsPage />} />
           <Route path="me/events" element={<OrganizerEventsPage />} />
+          <Route path="me/stats" element={<OrganizerStatsPage />} />
           <Route path="events/:id/edit" element={<EditEventPage />} />
           <Route
             path="events/new"
