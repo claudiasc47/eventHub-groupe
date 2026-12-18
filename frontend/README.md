@@ -149,6 +149,26 @@ explicite signale la simulation. Il ne modifie pas le rôle du compte en base.
 Pour tester les droits et les événements réels, désactiver ce mode et utiliser
 un compte organisateur fourni par le Back.
 
+## Statistiques organisateur
+
+La route `/me/stats` (lien « Statistiques » de la navigation) est réservée aux comptes
+`organizer`. Comme « Mes événements », elle vérifie `GET /users/me` puis charge
+`GET /me/events` ; aucun autre appel n'est nécessaire.
+
+- **Indicateurs** : billets vendus (capacité moins places restantes), taux de
+  remplissage, places restantes et capacité. Les brouillons, jamais réservables, sont
+  exclus des ventes ; les événements suspendus gardent les billets vendus avant la
+  suspension.
+- **Filtre** : « Tous les événements » ou un seul, gardé dans l'adresse (`?event=<id>`).
+  Un identifiant inconnu revient à « Tous » ; un brouillon choisi affiche « Pas encore
+  en vente ».
+- **Par événement** : un tableau trié par date avec les billets vendus et une jauge de
+  remplissage (pourcentage écrit à côté). Sous 700 px, chaque ligne devient une carte.
+  Le nom mène au détail, dont le lien de retour revient aux statistiques.
+
+Le chiffre d'affaires n'est pas affiché : aucun prix n'existe dans le contrat ni en base.
+En démonstration, `VITE_MOCK_ORGANIZER=true` fournit les données (voir ci-dessus).
+
 ## Création d’événement
 
 La route `/events/new` est réservée aux comptes `organizer` (`RequireRole` : sans session,
