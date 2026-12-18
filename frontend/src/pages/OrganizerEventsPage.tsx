@@ -1,3 +1,4 @@
+import { SuccessNotice } from '../components/SuccessNotice'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { api } from '../api/client'
@@ -75,7 +76,7 @@ function OrganizerEvents() {
           {!loading && !forbidden && !error && <Link className="button-link" to="/events/new">Créer un événement</Link>}
         </div>
       </header>
-      {deletedEvent && <p className="success-notice" role="status">« {deletedEvent} » a été supprimé.</p>}
+      {deletedEvent && <SuccessNotice message={`« ${deletedEvent} » a été supprimé.`} />}
       {import.meta.env.DEV && import.meta.env.VITE_MOCK_ORGANIZER === 'true' && (
         <p className="demo-notice">Mode démonstration : le compte organisateur et ses événements sont simulés.</p>
       )}

@@ -73,7 +73,7 @@ export function createOrganizerHandlers(baseURL: string, initial: Event[] = demo
       if (event.organizerId !== user.id) return forbidden()
       const input = await request.json() as EventUpdate & { status?: string }
       const invalid = (field: string, message: string) => HttpResponse.json({ statusCode: 400, code: 'VALIDATION_ERROR', message: 'Certaines données sont invalides.', details: [{ field, message }] }, { status: 400 })
-      if (Object.keys(input).some((key) => !['name', 'description', 'startDate', 'endDate', 'locationId', 'categoryId', 'capacity', 'status'].includes(key))) return invalid('body', 'Champ non autorisé.')
+      if (Object.keys(input).some((key) => !['name', 'cover', 'description', 'startDate', 'endDate', 'locationId', 'categoryId', 'capacity', 'status'].includes(key))) return invalid('body', 'Champ non autorisé.')
       if (input.status !== undefined && input.status !== 'PUBLISHED') return invalid('status', 'Le retour en brouillon est interdit.')
       if (input.name !== undefined && !input.name.trim()) return invalid('name', 'Le nom est obligatoire.')
       const start = input.startDate ?? event.startDate
@@ -88,6 +88,7 @@ export function createOrganizerHandlers(baseURL: string, initial: Event[] = demo
       if (!location) return invalid('locationId', 'Lieu introuvable.')
       if (!category) return invalid('categoryId', 'Catégorie introuvable.')
       Object.assign(event, {
+        cover: input.cover === undefined ? event.cover : input.cover,
         name: input.name?.trim() ?? event.name,
         description: input.description === undefined ? event.description : input.description,
         startDate: new Date(start).toISOString(), endDate: new Date(end).toISOString(),

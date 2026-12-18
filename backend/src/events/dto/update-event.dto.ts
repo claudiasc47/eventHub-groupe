@@ -1,3 +1,5 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { EVENT_COVERS, type EventCover } from '../event-cover';
 import { Transform } from 'class-transformer';
 import {
   IsDateString,
@@ -23,6 +25,11 @@ export class UpdateEventDto {
   @IsString()
   @IsOptional()
   description?: string;
+
+  @ApiPropertyOptional({ enum: EVENT_COVERS, nullable: true })
+  @IsOptional()
+  @IsIn(EVENT_COVERS)
+  cover?: EventCover | null;
 
   @IsDateString({ strict: true, strictSeparator: true })
   @Matches(/T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/)

@@ -6,6 +6,7 @@ export function toBookingResponse(b: Booking) {
     event: {
       id: b.event.id,
       name: b.event.name,
+      cover: b.event.cover,
       startDate: b.event.startDate,
       endDate: b.event.endDate,
       location: { id: b.event.location.id, name: b.event.location.name },

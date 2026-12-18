@@ -1,4 +1,6 @@
 import type { ChangeEvent, ReactNode } from 'react'
+import { covers } from './eventCovers'
+import { Icon } from './Icon'
 import type { NamedRef } from '../api/types'
 import type { EventField, EventFormErrors, EventFormValues } from './eventForm'
 
@@ -32,7 +34,7 @@ export function EventFormFields({
     'aria-describedby': errors[name] ? `event-${name}-error` : undefined,
   })
   const field = (name: EventField, label: string, input: ReactNode) => (
-    <div>
+    <div className={`field-${name}`}>
       <label htmlFor={`event-${name}`}>{label}</label>
       {input}
       {errors[name] && (
@@ -45,6 +47,34 @@ export function EventFormFields({
 
   return (
     <>
+      <div className="cover-picker" role="radiogroup" aria-label="Photo de couverture">
+        <div className="cover-heading">
+          <strong>Photo de couverture</strong>
+          <span>{values.cover ? 'Photo choisie' : 'Suggestion automatique'}</span>
+        </div>
+        <div className="cover-options">
+          {covers.map(({ id, label, thumb }) => (
+            <label key={id}>
+              <input
+                type="radio"
+                name="cover"
+                value={id}
+                checked={values.cover === id}
+                onChange={() => onChange('cover', id)}
+              />
+              <img src={thumb} alt="" decoding="async" />
+              <span>{label}</span>
+              {values.cover === id && <Icon name="check" />}
+            </label>
+          ))}
+        </div>
+        {values.cover && (
+          <button className="text-button" type="button" onClick={() => onChange('cover', '')}>
+            Revenir au choix automatique
+          </button>
+        )}
+        {errors.cover && <p role="alert">{errors.cover}</p>}
+      </div>
       {field('name', 'Nom', <input type="text" required {...control('name')} />)}
       {field(
         'description',

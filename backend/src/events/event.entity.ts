@@ -1,3 +1,4 @@
+import type { EventCover } from './event-cover';
 import {
   Column,
   CreateDateColumn,
@@ -20,6 +21,9 @@ export class Event {
 
   @Column({ type: 'text', nullable: true })
   description!: string | null;
+
+  @Column({ type: 'varchar', length: 32, nullable: true })
+  cover?: EventCover | null;
 
   @Column({ name: 'start_date', type: 'timestamptz' })
   startDate!: Date;

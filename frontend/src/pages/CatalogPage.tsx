@@ -30,13 +30,6 @@ export function CatalogPage() {
 
   return (
     <section className="catalog-page">
-      <header className="bookings-hero">
-        <div>
-          <p className="eyebrow">Événements</p>
-          <h1>Catalogue</h1>
-          <p>Trouvez un événement par mot-clé, catégorie, lieu ou date.</p>
-        </div>
-      </header>
       <CatalogFilters filters={filters} onChange={changeFilters} />
       <CatalogResults
         state={state}

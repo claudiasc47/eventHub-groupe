@@ -140,14 +140,20 @@ describe('Création d’événement — organisateur', () => {
     const { user } = renderPage()
 
     await fillForm(user)
+    await user.click(screen.getByRole('radio', { name: 'Sculpture' }))
     await submit(user)
     await user.click(await screen.findByRole('link', { name: 'Modifier ou publier l’événement' }))
 
     expect(await screen.findByLabelText('Nom')).toHaveValue('Concert Jazz')
+    expect(screen.getByRole('radio', { name: 'Sculpture' })).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: 'Photographie' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }))
+    await screen.findByText('Vos modifications sont enregistrées.')
     expect(screen.getByText('Brouillon')).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: '← Mes événements' }))
     const list = await screen.findByRole('list', { name: 'Vos événements' })
     expect(list).toHaveTextContent('Concert Jazz')
+    expect(screen.getByText('Concert Jazz').closest('li')?.querySelector('img')?.src).toContain('atelier_photo')
   })
 
   it('refuse une fin antérieure au début sans appeler l’API', async () => {

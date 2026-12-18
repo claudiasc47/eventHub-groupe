@@ -1,3 +1,4 @@
+import { SuccessNotice } from '../components/SuccessNotice'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { api } from '../api/client'
@@ -116,6 +117,7 @@ function EditEvent({ id }: { id: string }) {
     const next = toEventInput(form)
     const original = toForm(data.event)
     const patch: EventUpdate = {}
+    if (form.cover !== original.cover) patch.cover = next.cover ?? null
     if (next.name !== original.name) patch.name = next.name
     if (form.description !== original.description) patch.description = form.description || null
     if (form.startDate !== original.startDate) patch.startDate = next.startDate
@@ -180,7 +182,7 @@ function EditEvent({ id }: { id: string }) {
         <>
           <p className="booking-badge">{data.event.status === 'DRAFT' ? 'Brouillon' : 'Publié'}</p>
           <p>Les horaires sont affichés dans votre fuseau local : {Intl.DateTimeFormat().resolvedOptions().timeZone}.</p>
-          {notice && <p className="success-notice" role="status">{notice}</p>}
+          {notice && <SuccessNotice key={notice} message={notice} />}
           {error && <p role="alert">{error}</p>}
           <form className="auth-form edit-event-form" onSubmit={save} noValidate>
             <fieldset disabled={pending}>

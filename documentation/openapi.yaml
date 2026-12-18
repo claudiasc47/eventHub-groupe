@@ -965,11 +965,17 @@ components:
           type: string
           minLength: 1
 
+    EventCover:
+      type: [string, "null"]
+      enum: [atelier_photo, atelier_sculpture, concert, salle_conference, salle_creativite, salle_reunion, null]
+
     EventInput:
       type: object
       required: [name, startDate, endDate, locationId, categoryId, capacity]
       additionalProperties: false
       properties:
+        cover:
+          $ref: "#/components/schemas/EventCover"
         name:
           type: string
         description:
@@ -994,6 +1000,8 @@ components:
       additionalProperties: false
       minProperties: 1
       properties:
+        cover:
+          $ref: "#/components/schemas/EventCover"
         name:
           type: string
         description:
@@ -1029,6 +1037,8 @@ components:
       type: object
       required: [id, name, description, startDate, endDate, location, category, status, capacity, remainingSeats, organizerId]
       properties:
+        cover:
+          $ref: "#/components/schemas/EventCover"
         id:
           $ref: "#/components/schemas/Uuid"
         name:
@@ -1058,6 +1068,8 @@ components:
       type: object
       required: [id, name, startDate, endDate, location, status]
       properties:
+        cover:
+          $ref: "#/components/schemas/EventCover"
         id:
           $ref: "#/components/schemas/Uuid"
         name:

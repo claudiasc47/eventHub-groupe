@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { clearSession, useSessionRole, useSessionToken } from '../auth/session'
 import { ThemeButton } from './ThemeButton'
 
@@ -15,8 +15,22 @@ export function Layout() {
 
   return (
     <>
+      <div className="geometry" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
       <header className="site-header">
-        <strong>EventHub</strong>
+        <Link className="brand" to="/" aria-label="EventHub">
+          <svg width="37" height="37" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect width="40" height="40" rx="12" fill="#1466ee" />
+            <path d="M10 10h23l-5 6H10zm0 9h17l-5 5H10z" fill="#fff" />
+            <path d="M10 27h11l-4 5h-7z" fill="#9fe7ff" />
+          </svg>
+          <strong>
+            Event<span>Hub</span>
+          </strong>
+        </Link>
         <nav>
           <NavLink to="/" end>
             Catalogue
@@ -37,15 +51,21 @@ export function Layout() {
           {token ? (
             <>
               <NavLink to="/me/bookings">Mes réservations</NavLink>
-              <NavLink to="/profile">Profil</NavLink>
-              <button type="button" onClick={logout}>
+              <NavLink className="account-link" to="/profile">
+                Profil
+              </NavLink>
+              <button className="logout" type="button" onClick={logout}>
                 Se déconnecter
               </button>
             </>
           ) : (
             <>
-              <NavLink to="/login">Connexion</NavLink>
-              <NavLink to="/register">Inscription</NavLink>
+              <NavLink className="account-link" to="/login">
+                Connexion
+              </NavLink>
+              <NavLink className="signup" to="/register">
+                Inscription
+              </NavLink>
             </>
           )}
         </nav>

@@ -21,6 +21,7 @@ type EventResponse = {
   id: string;
   name: string;
   description: string | null;
+  cover?: Event['cover'];
   startDate: Date;
   endDate: Date;
   location: { id: string; name: string };
@@ -166,6 +167,7 @@ export class EventsService {
     const event = this.eventsRepository.create({
       name: input.name.trim(),
       description: input.description ?? null,
+      cover: input.cover ?? null,
       startDate,
       endDate,
       location,
@@ -194,6 +196,7 @@ export class EventsService {
     if (input.name !== undefined) {
       event.name = input.name.trim();
     }
+    if (input.cover !== undefined) event.cover = input.cover;
     if (input.description !== undefined) {
       event.description = input.description;
     }
@@ -376,6 +379,7 @@ export class EventsService {
       id: event.id,
       name: event.name,
       description: event.description,
+      cover: event.cover,
       startDate: event.startDate,
       endDate: event.endDate,
       location: { id: event.location.id, name: event.location.name },

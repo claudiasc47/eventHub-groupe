@@ -1,3 +1,4 @@
+import { EventPhoto } from '../components/EventPhoto'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { api } from '../api/client'
@@ -104,6 +105,7 @@ function EventDetail({ id, token }: { id: string; token: string | null }) {
   return (
     <article>
       <header className="bookings-hero">
+        <EventPhoto event={event} hero />
         <div>
           {event.status === 'DRAFT' && <span className="booking-badge">Brouillon</span>}
           <h1>{event.name}</h1>

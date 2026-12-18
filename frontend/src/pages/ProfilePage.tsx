@@ -49,7 +49,7 @@ function Profile() {
   }, [])
 
   return (
-    <section className="auth-page">
+    <section className="auth-page profile-page">
       <h1>Profil</h1>
       {!profile && !errorMessage && <p role="status">Chargement du profil…</p>}
       {errorMessage && <p role="alert">{errorMessage}</p>}
