@@ -97,8 +97,37 @@ export function createCatalogHandlers(
   store: EventStore = createEventStore(demoEvents),
 ) {
   const base = baseURL.replace(/\/$/, '')
+  const reported = new Set<string>()
 
   return [
+    http.post(`${base}/events/:id/reports`, async ({ request, params }) => {
+      const token = request.headers.get('Authorization')
+      if (!token) return new HttpResponse(null, { status: 401 })
+      const event = store
+        .eventsFor(request)
+        .find((item) => item.id === params.id && item.status === 'PUBLISHED')
+      if (!event) return new HttpResponse(null, { status: 404 })
+      const body = (await request.json()) as { reason?: unknown }
+      if (typeof body.reason !== 'string' || !body.reason.trim() || body.reason.length > 500) {
+        return HttpResponse.json({ message: 'Motif invalide.' }, { status: 400 })
+      }
+      const key = JSON.stringify([token, event.id])
+      if (reported.has(key))
+        return HttpResponse.json(
+          { message: 'Vous avez déjà signalé cet événement.' },
+          { status: 409 },
+        )
+      reported.add(key)
+      return HttpResponse.json(
+        {
+          id: crypto.randomUUID(),
+          eventId: event.id,
+          reason: body.reason.trim(),
+          createdAt: new Date().toISOString(),
+        },
+        { status: 201 },
+      )
+    }),
     http.get(`${base}/events`, ({ request }) => {
       const params = new URL(request.url).searchParams
       const q = params.get('q')?.trim().toLowerCase() ?? ''

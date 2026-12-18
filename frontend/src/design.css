@@ -151,6 +151,19 @@ h1 {
 .event-booking {
   margin-top: 1.25rem;
 }
+.event-report {
+  margin-top: 1.25rem;
+}
+.event-report form {
+  margin-top: 1rem;
+}
+.event-report #report-length {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.event-report .dialog-actions {
+  flex-wrap: wrap;
+}
 .event-booking h2 {
   margin-top: 0;
 }
