@@ -2,7 +2,8 @@ import { Link, Navigate, useSearchParams } from 'react-router'
 import type { Event } from '../api/types'
 import { useOrganizerEvents } from '../api/useOrganizerEvents'
 import { useSessionToken } from '../auth/session'
-import { readSelectedEvent, summarize } from '../components/organizerStats'
+import { EventStatsTable } from '../components/EventStatsTable'
+import { eventStats, readSelectedEvent, summarize } from '../components/organizerStats'
 import { StatsSummary } from '../components/StatsSummary'
 import { usePageTitle } from '../components/usePageTitle'
 
@@ -103,6 +104,7 @@ function StatsContent({ events }: { events: Event[] }) {
           }
         />
       )}
+      {!selected && <EventStatsTable rows={eventStats(events)} />}
     </>
   )
 }

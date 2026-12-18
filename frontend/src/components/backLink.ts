@@ -7,6 +7,7 @@ const LABELS = new Map([
   ['/', 'Retour au catalogue'],
   ['/calendar', 'Retour au calendrier'],
   ['/me/events', 'Retour à mes événements'],
+  ['/me/stats', 'Retour aux statistiques'],
 ])
 
 const DEFAULT_BACK: BackLink = { to: '/', label: 'Retour au catalogue' }

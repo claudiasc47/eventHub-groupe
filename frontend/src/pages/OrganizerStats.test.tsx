@@ -55,6 +55,39 @@ describe('Statistiques organisateur', () => {
     expect(window.location.search).toBe('')
   })
 
+  it('détaille les ventes et le remplissage de chaque événement', async () => {
+    openStats()
+
+    const table = await screen.findByRole('table')
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toHaveTextContent(published.name)
+    expect(rows[0]).toHaveTextContent('Publié')
+    expect(rows[0]).toHaveTextContent('48 / 80')
+    expect(rows[0]).toHaveTextContent(/60\s?%/)
+    expect(rows[1]).toHaveTextContent(draft.name)
+    expect(rows[1]).toHaveTextContent('Pas encore en vente')
+    expect(screen.getByRole('region', { name: 'Par événement' })).toHaveAttribute('tabindex', '0')
+  })
+
+  it('masque le tableau quand un événement est choisi', async () => {
+    openStats(`/me/stats?event=${published.id}`)
+
+    expect(await screen.findByLabelText(`Statistiques de ${published.name}`)).toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
+
+  it('ouvre le détail d’un événement et revient aux statistiques', async () => {
+    const { user } = openStats()
+
+    await user.click(await screen.findByRole('link', { name: published.name }))
+    await user.click(await screen.findByRole('link', { name: 'Retour aux statistiques' }))
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Statistiques' }),
+    ).toBeInTheDocument()
+  })
+
   it('explique qu’un brouillon n’a pas encore de ventes', async () => {
     openStats(`/me/stats?event=${draft.id}`)
 

@@ -158,6 +158,19 @@ dialog::backdrop { background: rgb(0 0 0 / 55%); }
 .stats-tile dd { margin: .35rem 0 0; font-size: 2rem; font-weight: 700; line-height: 1.1; }
 .stats-tile-hero { background: var(--soft); }
 .stats-tile-hero dd { font-size: clamp(2.5rem, 6vw, 3.5rem); color: var(--accent); }
+.stats-table h2 { margin-top: 0; }
+.stats-table-scroll { overflow-x: auto; }
+.stats-table table { width: 100%; border-collapse: collapse; }
+.stats-table th, .stats-table td { padding: .75rem .5rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--border); }
+.stats-table thead th { color: var(--muted); font-size: .9rem; }
+.stats-table tbody tr:last-child > * { border-bottom: 0; }
+.stats-table tbody th { font-weight: 600; min-width: 10rem; }
+.stats-table tbody th time { display: block; margin-top: .2rem; color: var(--muted); font-weight: 400; font-size: .9rem; }
+.stats-number { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stats-not-on-sale { color: var(--muted); }
+.stats-meter { display: flex; align-items: center; gap: .6rem; min-width: 9rem; }
+.stats-meter-track { flex: 1; height: 8px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+.stats-meter-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
 @media (max-width: 700px) {
   .bookings-hero:has(img) { grid-template-columns: 1fr; }
   .bookings-hero img { width: 180px; justify-self: start; }
@@ -168,4 +181,11 @@ dialog::backdrop { background: rgb(0 0 0 / 55%); }
   .calendar-grid td { height: 4.5rem; padding: .2rem; }
   .calendar-event { padding: .15rem .25rem; font-size: .7rem; }
   .calendar-event time { display: none; }
+  .stats-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .stats-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem; padding: .9rem 0; border-bottom: 1px solid var(--border); }
+  .stats-table tbody tr:last-child { border-bottom: 0; }
+  .stats-table tbody th, .stats-table tbody td { display: block; min-width: 0; padding: 0; border: 0; }
+  .stats-table td[data-label]::before { content: attr(data-label) " : "; color: var(--muted); }
+  .stats-table .stats-meter-cell, .stats-table .stats-not-on-sale { grid-column: 1 / -1; }
+  .stats-meter { min-width: 0; margin-top: .25rem; }
 }
