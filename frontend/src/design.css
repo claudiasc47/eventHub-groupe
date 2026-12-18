@@ -109,7 +109,7 @@ h1 { font-size: clamp(2rem, 4vw, 3.3rem); line-height: 1.1; letter-spacing: -.04
 .admin-category-create { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem .75rem; align-items: center; margin: 1rem 0; }
 .admin-category-create button:disabled { cursor: not-allowed; }
 .admin-category-create label { grid-column: 1 / -1; font-weight: 600; }
-.admin-category-create input, .admin-category-edit input { min-width: 0; padding: .7rem; font: inherit; border: 1px solid var(--border); border-radius: .65rem; color: var(--text); background: var(--bg); }
+.admin-category-create input, .admin-category-edit input { min-width: 0; padding: .7rem; font: inherit; border: 1px solid var(--muted); border-radius: .65rem; color: var(--text); background: var(--bg); }
 .admin-category-edit { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; width: 100%; }
 .admin-category-edit input { flex: 1 1 12rem; }
 .admin-category-confirm { justify-content: flex-start; }
