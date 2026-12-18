@@ -52,6 +52,19 @@ export function createOrganizerHandlers(baseURL: string, initial: Event[] = demo
       if (!event || (event.status === 'DRAFT' && (!authorized(request) || event.organizerId !== user.id))) return missing()
       return HttpResponse.json(event)
     }),
+    http.delete(`${base}/events/:id`, ({ request, params }) => {
+      if (!authorized(request)) return unauthenticated()
+      const events = eventsFor(request)
+      const index = events.findIndex((event) => event.id === params.id)
+      if (index < 0) return missing()
+      const event = events[index]
+      if (user.role !== 'organizer' || event.organizerId !== user.id || event.status === 'SUSPENDED') return forbidden()
+      if (event.remainingSeats < event.capacity) {
+        return HttpResponse.json({ code: 'ACTIVE_BOOKINGS', message: 'Des places sont déjà réservées.' }, { status: 409 })
+      }
+      events.splice(index, 1)
+      return new HttpResponse(null, { status: 204 })
+    }),
     http.patch(`${base}/events/:id`, async ({ request, params }) => {
       if (!authorized(request)) return unauthenticated()
       if (user.role !== 'organizer') return forbidden()
