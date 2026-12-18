@@ -312,6 +312,43 @@ paths:
         "403":
           $ref: "#/components/responses/Forbidden"
 
+  /admin/events:
+    get:
+      tags: [Events]
+      summary: Événements publiés et suspendus pour la modération
+      description: Réservé au rôle `admin`. Les brouillons ne sont pas inclus.
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: ["startDate:asc", "startDate:desc"]
+            default: "startDate:asc"
+      responses:
+        "200":
+          description: Événements à modérer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventPage"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
   /me/events:
     get:
       tags: [Events]
@@ -427,6 +464,60 @@ paths:
                 statusCode: 409
                 code: ACTIVE_BOOKINGS
                 message: Cet événement a des réservations actives et ne peut pas être supprimé.
+
+  /events/{id}/suspend:
+    parameters:
+      - $ref: "#/components/parameters/EventId"
+    patch:
+      tags: [Events]
+      summary: Suspendre un événement publié
+      description: Réservé au rôle `admin`. Seul un événement `PUBLISHED` peut être suspendu.
+      responses:
+        "200":
+          description: Événement suspendu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "400":
+          description: Transition de statut interdite
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /events/{id}/unsuspend:
+    parameters:
+      - $ref: "#/components/parameters/EventId"
+    patch:
+      tags: [Events]
+      summary: Rétablir un événement suspendu
+      description: Réservé au rôle `admin`. Rétablit l'événement au statut `PUBLISHED`.
+      responses:
+        "200":
+          description: Événement republié
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "400":
+          description: L'événement n'est pas suspendu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
 
   /events/{id}/bookings:
     parameters:
@@ -545,6 +636,102 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/NamedRef"
+    post:
+      tags: [Reference]
+      summary: Créer une catégorie
+      description: Réservé au rôle `admin`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Catégorie créée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NamedRef"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Une catégorie porte déjà ce nom
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /categories/{id}:
+    parameters:
+      - $ref: "#/components/parameters/CategoryId"
+    get:
+      tags: [Reference]
+      summary: Détail d'une catégorie
+      security: []
+      responses:
+        "200":
+          description: Catégorie
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NamedRef"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags: [Reference]
+      summary: Renommer une catégorie
+      description: Réservé au rôle `admin`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryUpdate"
+      responses:
+        "200":
+          description: Catégorie mise à jour
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NamedRef"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Une catégorie porte déjà ce nom
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      tags: [Reference]
+      summary: Supprimer une catégorie
+      description: Réservé au rôle `admin`. Une catégorie utilisée par un événement ne peut pas être supprimée.
+      responses:
+        "204":
+          description: Catégorie supprimée
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: La catégorie est utilisée par un événement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
 
 components:
   securitySchemes:
@@ -567,6 +754,13 @@ components:
       in: path
       required: true
       description: Identifiant de l'événement (UUID).
+      schema:
+        $ref: "#/components/schemas/Uuid"
+    CategoryId:
+      name: id
+      in: path
+      required: true
+      description: Identifiant de la catégorie (UUID).
       schema:
         $ref: "#/components/schemas/Uuid"
     BookingId:
@@ -640,7 +834,7 @@ components:
       enum: [participant, organizer, admin]
     EventStatus:
       type: string
-      enum: [DRAFT, PUBLISHED]
+      enum: [DRAFT, PUBLISHED, SUSPENDED]
     BookingStatus:
       type: string
       enum: [CONFIRMED, CANCELLED]
@@ -752,6 +946,24 @@ components:
           $ref: "#/components/schemas/Uuid"
         name:
           type: string
+
+    CategoryInput:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+
+    CategoryUpdate:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
 
     EventInput:
       type: object

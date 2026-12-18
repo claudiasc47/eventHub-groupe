@@ -103,6 +103,32 @@ export class EventsService {
     };
   }
 
+  async findForModeration(filters: FilterEventDto) {
+    const [events, total] = await this.eventsRepository
+      .createQueryBuilder('event')
+      .leftJoinAndSelect('event.location', 'location')
+      .leftJoinAndSelect('event.category', 'category')
+      .leftJoinAndSelect('event.organizer', 'organizer')
+      .where('event.status IN (:...statuses)', {
+        statuses: ['PUBLISHED', 'SUSPENDED'],
+      })
+      .orderBy(
+        'event.startDate',
+        filters.sort === 'startDate:desc' ? 'DESC' : 'ASC',
+      )
+      .addOrderBy('event.id', 'ASC')
+      .skip((filters.page - 1) * filters.pageSize)
+      .take(filters.pageSize)
+      .getManyAndCount();
+
+    return {
+      items: events.map((event) => this.toResponse(event)),
+      page: filters.page,
+      pageSize: filters.pageSize,
+      total,
+    };
+  }
+
   async findOne(id: string, viewerId?: string): Promise<EventResponse> {
     const event = await this.loadEvent(id);
     if (event.status !== 'PUBLISHED' && event.organizer.id !== viewerId) {
@@ -245,6 +271,22 @@ export class EventsService {
     }
 
     event.status = 'SUSPENDED';
+    return this.toResponse(await this.eventsRepository.save(event));
+  }
+
+  async unsuspend(id: string): Promise<EventResponse> {
+    const event = await this.loadEvent(id);
+
+    if (event.status === 'PUBLISHED') return this.toResponse(event);
+
+    if (event.status !== 'SUSPENDED') {
+      throw new BadRequestException({
+        code: 'INVALID_STATUS_TRANSITION',
+        message: 'Seul un événement suspendu peut être rétabli.',
+      });
+    }
+
+    event.status = 'PUBLISHED';
     return this.toResponse(await this.eventsRepository.save(event));
   }
 

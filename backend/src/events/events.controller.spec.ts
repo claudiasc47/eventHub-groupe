@@ -40,7 +40,17 @@ import { EventsService } from './events.service';
 describe('EventsController', () => {
   let controller: EventsController;
   let eventsService: jest.Mocked<
-    Pick<EventsService, 'findAll' | 'create' | 'findOne' | 'update' | 'remove'>
+    Pick<
+      EventsService,
+      | 'findAll'
+      | 'findForModeration'
+      | 'create'
+      | 'findOne'
+      | 'update'
+      | 'remove'
+      | 'suspend'
+      | 'unsuspend'
+    >
   >;
 
   // Organisateur authentifié simulé injecté par @CurrentUser()
@@ -67,10 +77,13 @@ describe('EventsController', () => {
 
     eventsService = {
       findAll: jest.fn(),
+      findForModeration: jest.fn(),
       create: jest.fn(),
       findOne: jest.fn(),
       update: jest.fn(),
       remove: jest.fn(),
+      suspend: jest.fn(),
+      unsuspend: jest.fn(),
     };
 
     // Instanciation isolée du contrôleur avec un EventsService simulé
@@ -103,6 +116,22 @@ describe('EventsController', () => {
 
       expect(eventsService.findAll).toHaveBeenCalledWith(filters);
       expect(result).toEqual(paginatedResponse);
+    });
+  });
+
+  describe('findForModeration', () => {
+    it('delegates filters to EventsService.findForModeration', async () => {
+      const filters: FilterEventDto = { page: 1, pageSize: 20 };
+      const response = {
+        items: [mockEventResponse],
+        page: 1,
+        pageSize: 20,
+        total: 1,
+      };
+      eventsService.findForModeration.mockResolvedValue(response);
+
+      await expect(controller.findForModeration(filters)).resolves.toBe(response);
+      expect(eventsService.findForModeration).toHaveBeenCalledWith(filters);
     });
   });
 
@@ -194,6 +223,22 @@ describe('EventsController', () => {
     });
   });
 
+  describe('unsuspend', () => {
+    it('delegates event restoration to EventsService.unsuspend', async () => {
+      eventsService.unsuspend.mockResolvedValue({
+        ...mockEventResponse,
+        status: 'PUBLISHED',
+      });
+
+      await expect(
+        controller.unsuspend(mockEventResponse.id),
+      ).resolves.toMatchObject({ status: 'PUBLISHED' });
+      expect(eventsService.unsuspend).toHaveBeenCalledWith(
+        mockEventResponse.id,
+      );
+    });
+  });
+
   // ============================================================================
   // 2. Vérification des guards et rôles par réflexion sur les métadonnées
   // ============================================================================
@@ -217,6 +262,21 @@ describe('EventsController', () => {
         ]);
         expect(Reflect.getMetadata(ROLES_KEY, handler)).toEqual([
           UserRole.ORGANIZER,
+        ]);
+      },
+    );
+
+    it.each(['findForModeration', 'suspend', 'unsuspend'] as const)(
+      '%s requires a valid token and the admin role',
+      (method) => {
+        const handler = handlerOf(method);
+
+        expect(Reflect.getMetadata(GUARDS_METADATA, handler)).toEqual([
+          JwtAuthGuard,
+          RolesGuard,
+        ]);
+        expect(Reflect.getMetadata(ROLES_KEY, handler)).toEqual([
+          UserRole.ADMIN,
         ]);
       },
     );
