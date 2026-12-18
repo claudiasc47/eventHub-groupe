@@ -3,6 +3,7 @@ import type { ApiError, Event, EventPage } from '../api/types'
 import { demoCategories, demoLocations } from './events'
 import { demoOrganizerEvents } from './organizer'
 import { createEventStore, type EventStore } from './store'
+import { createFavoriteHandlers } from './favorites'
 
 const otherOrganizerId = '7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f'
 
@@ -99,6 +100,7 @@ export function createCatalogHandlers(
   const base = baseURL.replace(/\/$/, '')
 
   return [
+    ...createFavoriteHandlers(base, store),
     http.get(`${base}/events`, ({ request }) => {
       const params = new URL(request.url).searchParams
       const q = params.get('q')?.trim().toLowerCase() ?? ''

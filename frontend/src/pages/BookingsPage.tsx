@@ -9,6 +9,18 @@ import { usePageTitle } from '../components/usePageTitle'
 import { EventPhoto } from '../components/EventPhoto'
 
 const dates = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' })
+const filters = [
+  ['all', 'Toutes'],
+  ['upcoming', 'À venir et en cours'],
+  ['past', 'Historique'],
+  ['cancelled', 'Annulées'],
+] as const
+type BookingFilter = (typeof filters)[number][0]
+
+function period(booking: Booking, now: number) {
+  if (booking.status === 'CANCELLED') return 'cancelled'
+  return Date.parse(booking.event.endDate) <= now ? 'past' : 'upcoming'
+}
 
 export function BookingsPage() {
   usePageTitle('Mes réservations')
@@ -17,6 +29,8 @@ export function BookingsPage() {
 }
 
 function Bookings() {
+  const [filter, setFilter] = useState<BookingFilter>('all')
+  const [now, setNow] = useState(Date.now)
   const [bookings, setBookings] = useState<Booking[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -28,6 +42,18 @@ function Bookings() {
   const dialog = useRef<HTMLDialogElement>(null)
   const cancelLock = useRef(false)
   const mounted = useRef(false)
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const visible = bookings.filter((booking) => filter === 'all' || period(booking, now) === filter)
+  if (filter === 'past') {
+    visible.sort((a, b) => Date.parse(b.event.endDate) - Date.parse(a.event.endDate))
+  } else if (filter === 'upcoming') {
+    visible.sort((a, b) => Date.parse(a.event.startDate) - Date.parse(b.event.startDate))
+  }
 
   useEffect(() => {
     mounted.current = true
@@ -65,6 +91,11 @@ function Bookings() {
 
   async function cancelBooking() {
     if (!selected || cancelLock.current) return
+    if (period(selected, Date.now()) === 'past') {
+      setNow(Date.now())
+      setCancelError('Cet événement est terminé.')
+      return
+    }
     cancelLock.current = true
     setPending(true)
     setCancelError('')
@@ -114,13 +145,26 @@ function Bookings() {
           <Link to="/">Voir les événements</Link>
         </div>
       ) : (
+        <>
+        <div className="event-filters" role="group" aria-label="Filtrer mes réservations">
+          {filters.map(([key, label]) => (
+            <button type="button" className="secondary-button" key={key}
+              aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>
+          ))}
+        </div>
+        {visible.length === 0 ? (
+          <div className="state-panel">
+            <h2>{filter === 'past' ? 'Aucun événement passé' : filter === 'cancelled' ? 'Aucune réservation annulée' : 'Aucun événement à venir ou en cours'}</h2>
+            <button type="button" className="secondary-button" onClick={() => setFilter('all')}>Toutes les réservations</button>
+          </div>
+        ) : (
         <ul className="booking-list" aria-label="Vos réservations">
-          {bookings.map((booking) => (
+          {visible.map((booking) => (
             <li key={booking.id} className="booking-card">
               <EventPhoto event={booking.event} />
               <div className="booking-card-heading">
                 <span className={`booking-badge ${booking.status === 'CANCELLED' ? 'cancelled' : ''}`}>
-                  {booking.status === 'CONFIRMED' ? 'Confirmée' : 'Annulée'}
+                  {booking.status === 'CANCELLED' ? 'Annulée' : period(booking, now) === 'past' ? 'Événement terminé' : 'Confirmée'}
                 </span>
                 <span>{booking.quantity} {booking.quantity > 1 ? 'places' : 'place'}</span>
               </div>
@@ -129,7 +173,7 @@ function Bookings() {
               <p>Jusqu’au <time dateTime={booking.event.endDate}>{dates.format(new Date(booking.event.endDate))}</time></p>
               <p>{booking.event.location.name}</p>
               <p className="booking-created">Réservée le {dates.format(new Date(booking.createdAt))}</p>
-              {booking.status === 'CONFIRMED' && (
+              {period(booking, now) === 'upcoming' && (
                 <button className="secondary-button" onClick={() => {
                   setCancelError('')
                   setSelected(booking)
@@ -138,6 +182,8 @@ function Bookings() {
             </li>
           ))}
         </ul>
+        )}
+        </>
       )}
       <dialog ref={dialog} aria-labelledby="cancel-title" aria-describedby="cancel-description"
         onCancel={(event) => { event.preventDefault(); closeDialog() }}>

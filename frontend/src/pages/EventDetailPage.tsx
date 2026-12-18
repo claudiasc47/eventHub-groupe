@@ -7,6 +7,7 @@ import type { Event } from '../api/types'
 import { useSessionToken } from '../auth/session'
 import { readBackLink } from '../components/backLink'
 import { EventBookingForm } from '../components/EventBookingForm'
+import { FavoriteButton } from '../components/FavoriteButton'
 import { usePageTitle } from '../components/usePageTitle'
 
 const dates = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' })
@@ -110,6 +111,7 @@ function EventDetail({ id, token }: { id: string; token: string | null }) {
           {event.status === 'DRAFT' && <span className="booking-badge">Brouillon</span>}
           <h1>{event.name}</h1>
           {event.description && <p className="event-description">{event.description}</p>}
+          {event.status === 'PUBLISHED' && <FavoriteButton event={event} />}
         </div>
       </header>
       <dl className="state-panel event-detail-facts">
