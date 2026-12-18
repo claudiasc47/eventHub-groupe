@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Icon } from './Icon'
 
 type Theme = 'light' | 'dark'
 
@@ -15,10 +16,18 @@ export function ThemeButton() {
   const [theme, setTheme] = useState<Theme>(initialTheme)
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    try { localStorage.setItem('eventhub-theme', theme) } catch {}
+    try {
+      localStorage.setItem('eventhub-theme', theme)
+    } catch {}
   }, [theme])
-  return <button className="theme-button" type="button" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-    aria-label={theme === 'light' ? 'Activer le thème sombre' : 'Activer le thème clair'}>
-    {theme === 'light' ? 'Thème sombre' : 'Thème clair'}
-  </button>
+  return (
+    <button
+      className="theme-button"
+      type="button"
+      onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+      aria-label={theme === 'light' ? 'Activer le thème sombre' : 'Activer le thème clair'}
+    >
+      <Icon name={theme === 'light' ? 'moon' : 'sun'} />
+    </button>
+  )
 }

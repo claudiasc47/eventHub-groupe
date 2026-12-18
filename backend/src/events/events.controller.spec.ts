@@ -130,7 +130,9 @@ describe('EventsController', () => {
       };
       eventsService.findForModeration.mockResolvedValue(response);
 
-      await expect(controller.findForModeration(filters)).resolves.toBe(response);
+      await expect(controller.findForModeration(filters)).resolves.toBe(
+        response,
+      );
       expect(eventsService.findForModeration).toHaveBeenCalledWith(filters);
     });
   });

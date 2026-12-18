@@ -83,7 +83,7 @@ export function RegisterPage() {
   }
 
   return (
-    <section className="auth-page">
+    <section className="auth-page register-page">
       <h1>Inscription</h1>
       <form className="auth-form" onSubmit={register}>
         {fields.map(({ name, label, ...attributes }) => {

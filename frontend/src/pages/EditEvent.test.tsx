@@ -36,6 +36,93 @@ function openPage(id = draft.id) {
 
 async function ready() { return screen.findByLabelText('Nom') }
 
+describe('Suppression d’un événement par son organisateur', () => {
+  const removeDraft = 'Supprimer le brouillon'
+  const cancelEvent = 'Annuler l’événement'
+  const confirm = 'Confirmer la suppression'
+
+  it.each([
+    [draft, removeDraft],
+    [{ ...draft, status: 'PUBLISHED' as const }, cancelEvent],
+  ] as const)('supprime après confirmation et actualise la liste (%s)', async (event, label) => {
+    server.resetHandlers(...createOrganizerHandlers(base, [event, published]))
+    const { user } = openPage()
+    await user.click(await screen.findByRole('button', { name: label }))
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveTextContent(event.name)
+    await user.click(within(dialog).getByRole('button', { name: confirm }))
+    const list = await screen.findByRole('list', { name: 'Vos événements' })
+    expect(window.location.pathname).toBe('/me/events')
+    expect(list).not.toHaveTextContent(event.name)
+    expect(list).toHaveTextContent(published.name)
+    expect(screen.getByText('« ' + event.name + ' » a été supprimé.')).toBeInTheDocument()
+  })
+
+  it('conserve les saisies sans envoyer de requête si on renonce', async () => {
+    const remove = vi.fn()
+    server.use(http.delete(`${base}/events/:id`, () => { remove(); return new HttpResponse(null, { status: 204 }) }))
+    const { user } = openPage()
+    fireEvent.change(await ready(), { target: { value: 'Nouveau titre' } })
+    await user.click(screen.getByRole('button', { name: removeDraft }))
+    await user.click(screen.getByRole('button', { name: 'Conserver l’événement' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Nom')).toHaveValue('Nouveau titre')
+    expect(remove).not.toHaveBeenCalled()
+  })
+
+  it('bloque une annulation si des places sont déjà réservées', async () => {
+    openPage(published.id)
+    await ready()
+    expect(screen.getByText(/Des places sont déjà réservées/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: cancelEvent })).not.toBeInTheDocument()
+  })
+
+  it('évite une double suppression et permet de réessayer après une erreur réseau', async () => {
+    let finish!: () => void
+    const waiting = new Promise<void>((resolve) => { finish = resolve })
+    const remove = vi.fn(async () => { await waiting; return HttpResponse.error() })
+    server.use(http.delete(`${base}/events/:id`, remove, { once: true }))
+    const { user } = openPage()
+    await user.click(await screen.findByRole('button', { name: removeDraft }))
+    await user.dblClick(screen.getByRole('button', { name: confirm }))
+    expect(screen.getByRole('button', { name: 'Suppression…' })).toBeDisabled()
+    finish()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Impossible de joindre le serveur')
+    expect(remove).toHaveBeenCalledTimes(1)
+    await user.click(screen.getByRole('button', { name: confirm }))
+    expect(await screen.findByRole('heading', { name: 'Mes événements' })).toBeInTheDocument()
+  })
+
+  it('refuse l’accès direct à un événement suspendu', async () => {
+    server.resetHandlers(...createOrganizerHandlers(base, [{ ...draft, status: 'SUSPENDED' }]))
+    openPage()
+    expect(await screen.findByText('Événement suspendu par la modération')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Nom')).not.toBeInTheDocument()
+  })
+
+  it('explique un conflit de réservation retourné par le serveur sans perdre le formulaire', async () => {
+    server.use(http.delete(`${base}/events/${draft.id}`, () => HttpResponse.json({ message: 'Conflict' }, { status: 409 })))
+    const { user } = openPage()
+    await user.click(await screen.findByRole('button', { name: removeDraft }))
+    await user.click(screen.getByRole('button', { name: confirm }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Des réservations sont liées')
+    await user.click(screen.getByRole('button', { name: 'Conserver l’événement' }))
+    expect(screen.getByLabelText('Nom')).toHaveValue(draft.name)
+  })
+
+  it.each([[401, 'Connexion'], [403, 'Accès non autorisé'], [404, 'Événement introuvable']] as const)(
+    'gère le refus de suppression %i', async (status, heading) => {
+      server.use(http.delete(`${base}/events/:id`, () => new HttpResponse(null, { status })))
+      const { user } = openPage()
+      await user.click(await screen.findByRole('button', { name: removeDraft }))
+      await user.click(screen.getByRole('button', { name: confirm }))
+      expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      if (status === 401) expect(localStorage.getItem('token')).toBeNull()
+    },
+  )
+})
+
 describe('Modification et publication', () => {
   it('préremplit les données du brouillon et les référentiels', async () => {
     openPage()
@@ -104,6 +191,22 @@ describe('Modification et publication', () => {
     expect(screen.getByLabelText('Capacité')).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByLabelText('Fin')).toHaveAttribute('aria-invalid', 'true')
     expect(patch).not.toHaveBeenCalled()
+  })
+
+  it('permet de revenir à la couverture automatique sans modifier les autres champs', async () => {
+    server.resetHandlers(...createOrganizerHandlers(base, [{ ...draft, cover: 'concert' }]))
+    let body: unknown
+    server.use(http.patch(`${base}/events/:id`, async ({ request }) => {
+      body = await request.json()
+      return HttpResponse.json({ ...draft, cover: null })
+    }))
+    const { user } = openPage()
+    await user.click(await screen.findByRole('button', { name: 'Revenir au choix automatique' }))
+    await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }))
+    await screen.findByText('Vos modifications sont enregistrées.')
+    expect(body).toEqual({ cover: null })
+    await user.click(screen.getByRole('button', { name: 'Fermer la notification' }))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('annule la confirmation de publication sans requête', async () => {

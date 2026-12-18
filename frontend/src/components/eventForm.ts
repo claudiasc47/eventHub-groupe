@@ -1,6 +1,8 @@
 import type { Event, EventInput } from '../api/types'
+import { findCover } from './eventCovers'
 
 export const EVENT_FIELDS = [
+  'cover',
   'name',
   'description',
   'startDate',
@@ -17,6 +19,7 @@ export type EventFormValues = Record<EventField, string>
 export type EventFormErrors = Partial<Record<string, string>>
 
 export const EMPTY_EVENT_FORM: EventFormValues = {
+  cover: '',
   name: '',
   description: '',
   startDate: '',
@@ -32,6 +35,7 @@ export function isEventField(name: string): name is EventField {
 
 export function toEventFormValues(event: Event): EventFormValues {
   return {
+    cover: findCover(event.cover)?.id ?? '',
     name: event.name,
     description: event.description ?? '',
     startDate: toLocalInput(event.startDate),
@@ -65,8 +69,10 @@ export function validateEventForm(values: EventFormValues): EventFormErrors {
 }
 
 export function toEventInput(values: EventFormValues): EventInput {
+  const cover = findCover(values.cover)
   const description = values.description.trim()
   return {
+    ...(cover && { cover: cover.id }),
     name: values.name.trim(),
     ...(description && { description }),
     startDate: toUtcIso(values.startDate),

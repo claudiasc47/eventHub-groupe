@@ -81,6 +81,7 @@ export function createEventHandlers(
         id: crypto.randomUUID(),
         name,
         description: description ?? null,
+        cover: input.cover ?? null,
         startDate,
         endDate,
         location: demoLocations.find((location) => location.id === locationId)!,

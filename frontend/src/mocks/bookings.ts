@@ -82,10 +82,10 @@ export function createBookingHandlers(
         return error(409, 'INSUFFICIENT_SEATS', 'Il ne reste pas assez de places.')
       }
 
-      const { id, name, startDate, endDate, location, status } = event
+      const { id, name, startDate, endDate, location, status, cover } = event
       const booking: Booking = {
         id: crypto.randomUUID(),
-        event: { id, name, startDate, endDate, location, status },
+        event: { id, name, startDate, endDate, location, status, cover },
         quantity,
         status: 'CONFIRMED',
         createdAt: new Date().toISOString(),

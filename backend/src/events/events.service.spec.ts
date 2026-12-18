@@ -307,6 +307,7 @@ describe('EventsService', () => {
     const newEvent = {
       ...event,
       id: 'new-event',
+      cover: 'concert',
       name: 'Concert',
       status: 'DRAFT',
     };
@@ -316,6 +317,7 @@ describe('EventsService', () => {
     const result = await service.create(
       {
         name: '  Concert  ',
+        cover: 'concert',
         description: 'Live music',
         startDate: '2027-05-15T19:00:00Z',
         endDate: '2027-05-15T23:00:00Z',
@@ -333,6 +335,7 @@ describe('EventsService', () => {
     expect(eventsRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Concert',
+        cover: 'concert',
         status: 'DRAFT',
         capacity: 100,
         remainingSeats: 100,
@@ -342,6 +345,7 @@ describe('EventsService', () => {
     );
     expect(result).toMatchObject({
       id: 'new-event',
+      cover: 'concert',
       status: 'DRAFT',
       remainingSeats: 100,
     });
@@ -546,8 +550,8 @@ describe('EventsService', () => {
 
   it('restores a suspended event to published', async () => {
     eventQuery.getOne.mockResolvedValue({ ...event, status: 'SUSPENDED' });
-    eventsRepository.save.mockImplementation((updated: Record<string, unknown>) =>
-      Promise.resolve(updated),
+    eventsRepository.save.mockImplementation(
+      (updated: Record<string, unknown>) => Promise.resolve(updated),
     );
 
     await expect(service.unsuspend('event-id')).resolves.toMatchObject({

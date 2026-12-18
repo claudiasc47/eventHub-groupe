@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router'
 import type { EventSearchState } from '../api/useEventSearch'
 import { toBackState } from './backLink'
+import { Icon } from './Icon'
 import { EventCard } from './EventCard'
 
 type CatalogResultsProps = {
@@ -20,10 +21,24 @@ type CatalogResultsProps = {
 export function CatalogResults(props: CatalogResultsProps) {
   const { state, isUpdating, isFiltered, page, onRetry, onPage, onReset } = props
   const location = useLocation()
-  if (state.status === 'loading') return <p role="status">Chargement des événements…</p>
+  if (state.status === 'loading')
+    return (
+      <div className="catalog-results">
+        <div className="result-heading">
+          <h1>Catalogue</h1>
+          <p role="status">Chargement des événements…</p>
+        </div>
+        <div className="skeletons" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+      </div>
+    )
   if (state.status === 'error') {
     return (
       <div className="state-panel">
+        <h1>Catalogue</h1>
         <p role="alert">{state.message}</p>
         <button type="button" onClick={onRetry}>
           Réessayer
@@ -40,7 +55,17 @@ export function CatalogResults(props: CatalogResultsProps) {
 
   return (
     <div className="catalog-results" aria-busy={isUpdating || undefined}>
-      <p role="status">{summary}</p>
+      <div className="result-heading">
+        <h1>Catalogue</h1>
+        <p role="status" aria-atomic="true">
+          {summary}
+        </p>
+        {isFiltered && items.length > 0 && (
+          <button className="text-button" type="button" onClick={onReset}>
+            Effacer les filtres
+          </button>
+        )}
+      </div>
       {items.length === 0 ? (
         <EmptyState
           isFiltered={isFiltered}
@@ -58,7 +83,7 @@ export function CatalogResults(props: CatalogResultsProps) {
                 state={toBackState(location)}
                 aria-label={`Voir le détail : ${event.name}`}
               >
-                Voir le détail
+                Voir le détail <Icon name="arrow" />
               </Link>
             </EventCard>
           ))}
