@@ -42,7 +42,7 @@ export const Organisateur: Story = {
   beforeEach: sessionAs('organizer'),
 }
 
-/** Ajoute « Utilisateurs ». */
+/** Ajoute « Modération » et « Utilisateurs ». */
 export const Administrateur: Story = {
   beforeEach: sessionAs('admin'),
 }
