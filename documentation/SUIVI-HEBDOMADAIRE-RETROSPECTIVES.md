@@ -1,7 +1,7 @@
 # Suivi hebdomadaire et rétrospectives — EventHub
 
 > **Période couverte :** à partir du 6 novembre 2026  
-> **Dernière mise à jour :** 4 décembre 2026
+> **Dernière mise à jour :** 18 décembre 2026
 > **Équipe :** Claudia / Arnaud / Kenzo / Robin / Chloé
 
 ## Objectif du document
@@ -12,7 +12,7 @@ Les éléments ci-dessous reprennent les informations communiquées par l’équ
 
 ## Repères du projet
 
-EventHub est une application de gestion d’événements et de réservations. Le périmètre technique retenu est une application React/Vite, une API NestJS et une base de données PostgreSQL. Les principales fonctionnalités du MVP concernent les utilisateurs, les événements et les réservations. Les choix d’architecture et de modèle de données sont détaillés dans les [décisions d’architecture](../docs/adr/ADR-001-architecture-spa-api-unifiee.md) et le [modèle de données](../docs/adr/ADR-002-modele-donnees-simplifie.md). Le [contrat d’API](./Contrat-API-v0.1-EventHub.md) décrit les parcours et échanges attendus entre le Front et le Back.
+EventHub est une application de gestion d’événements et de réservations. Le périmètre technique retenu est une application React/Vite, une API NestJS et une base de données PostgreSQL. Les principales fonctionnalités du MVP concernent les utilisateurs, les événements et les réservations. Les choix d’architecture et de modèle de données sont détaillés dans les [décisions d’architecture](../docs/adr/ADR-001-architecture-spa-api-unifiee.md) et le [modèle de données](../docs/adr/ADR-002-modele-donnees-simplifie.md). Le [contrat d’API](./Contrat-API-v0.1-EventHub.md) décrit les parcours et échanges attendus entre le Front et le Back. Les [user stories et le planning](./EventHub_Epics_User_Stories_Planning.md) précisent les besoins et leur répartition ; leur priorité est synthétisée dans le [MOSCOW](./MOSCOW.md).
 
 ## Historique des comptes rendus
 
@@ -99,45 +99,63 @@ EventHub est une application de gestion d’événements et de réservations. Le
 | Objectif du sprint atteint ? | OUI |
 
 
-### Du 24 Novembre au 6 Décembre — Sprint 2
+### Du 24 novembre au 6 décembre 2026 — Sprint 2
 
 **Objectif de la période :**  
-Mettre en place un parcours de réservation fonctionnel et faciliter la recherche d’événements grâce à des filtres, notamment par lieu et par date.
+Permettre aux participants de trouver un événement et de réserver des places depuis l’application.
 
 **Travaux prévus**
 
-- Implémenter les filtres de recherche des événements côté Back, puis les intégrer à l’interface Front.
-- Permettre aux utilisateurs de réserver des places et d’annuler une réservation.
-- Gérer la quantité de places réservées et mettre à jour le nombre de places restantes.
+- **US-03 :** implémenter les filtres de recherche côté Back et les intégrer à l’interface Front.
+- **US-04 :** afficher les événements dans un calendrier et permettre l’accès à leur détail.
+- **US-05 :** réserver une quantité de places et pouvoir annuler une réservation.
 
 **Travaux réalisés**
 
-- Le Back expose les filtres combinables de recherche (texte, catégorie, lieu et dates), la pagination et le tri du catalogue. Les tests du service couvrent notamment les filtres de lieu et de dates.
-- Le parcours de réservation est disponible depuis le détail d’un événement publié : choix d’une quantité, confirmation et affichage des places restantes. Le Back enregistre la réservation et décrémente le stock dans une transaction.
-- La page « Mes réservations » affiche les réservations du compte et permet d’annuler une réservation confirmée. L’annulation libère les places ; une réservation déjà annulée ne les libère pas une seconde fois.
-- **Limite constatée dans la vérification actuelle :** la route d’accueil affiche encore un écran provisoire pour le catalogue. Le parcours de recherche côté interface n’est donc pas accessible depuis cette page dans l’état présent du dépôt.
+- **US-03 — recherche d’événements :** nous avons ajouté les filtres par texte, catégorie, lieu et dates, ainsi que la pagination et le tri. Les critères de recherche restent visibles dans l’adresse de la page.
+- **US-04 — calendrier :** nous avons réalisé une vue mensuelle qui permet d’ouvrir la page de détail d’un événement ([PR #127](https://github.com/claudiasc47/eventHub-groupe/pull/127)).
+- **US-05 — réservation :** un participant peut réserver une quantité de places pour un événement publié. La réservation est confirmée immédiatement et le nombre de places restantes est mis à jour. La page « Mes réservations » permet aussi d’annuler une réservation.
+- Nous avons ajouté des tests E2E pour vérifier la réservation, la concurrence sur la dernière place et l’annulation. Ces tests sont lancés dans la CI ([PR #130](https://github.com/claudiasc47/eventHub-groupe/pull/130)).
 
 **Décisions prises**
 
-- Une réservation porte sur une quantité de places et est confirmée immédiatement, sans type de billet ni paiement dans le MVP ([contrat d’API](./Contrat-API-v0.1-EventHub.md), décision D4).
-- Les réservations sont liées au compte connecté ; l’annulation est réservée à leur propriétaire. La mise à jour du stock est faite avec la réservation dans une transaction afin d’éviter de dépasser la capacité.
-- Les filtres de dates portent sur la date de début de l’événement ; leurs bornes sont inclusives. Les filtres peuvent être combinés ([contrat d’API](./Contrat-API-v0.1-EventHub.md), section « Catalogue »).
+- La réservation est liée au compte connecté et porte sur une quantité de places. Elle est confirmée dès sa création.
+- Seul le propriétaire peut annuler une réservation. Les places sont rendues disponibles lors de l’annulation.
+- Les filtres de dates utilisent la date de début de l’événement et peuvent être combinés.
 
 **Difficultés, dépendances ou risques**
 
-- Le branchement de l’interface de recherche au catalogue reste à faire dans le checkout actuel : l’écran d’accueil est encore provisoire. Cela empêche de valider le parcours de découverte depuis l’application, même si les filtres du Back sont présents.
+- Nous devions vérifier que les changements de stock restent corrects lorsque plusieurs réservations sont faites en même temps.
 
 **Prochaines étapes**
 
-- Remplacer l’écran provisoire à l’accueil par le catalogue avec filtres et le relier à l’API avant la clôture prévue le 6 décembre.
-- Vérifier en intégration le parcours catalogue → détail → réservation → annulation, ainsi que la cohérence du stock.
+- Continuer à tester le parcours complet : catalogue, détail, réservation et annulation.
+- Vérifier la cohérence du nombre de places après plusieurs réservations et annulations.
 
 ### Rétrospective de la période
 
-- **À poursuivre :** s’appuyer sur le contrat d’API partagé pour faire correspondre les réponses du Back aux parcours Front.
-- **À améliorer :** intégrer les écrans livrés dans le routage courant et vérifier leur accessibilité depuis le parcours utilisateur, en particulier le catalogue.
-- **À creuser :** ajouter une vérification d’intégration couvrant une réservation, l’annulation et la mise à jour des places restantes.
-- **Actions retenues :** Creation de test end to end pour verifier les intégrations principales et verifier l'accessibilité du site.
+- **Ce qui a bien fonctionné :** l’équipe a pu avancer sur le catalogue, le calendrier et les réservations en parallèle. Les tests E2E vérifient les principaux cas du parcours.
+- **Ce qui a été difficile :** il a fallu s’assurer que l’interface et l’API géraient les réservations et les places restantes de la même façon.
+- **Ce que nous avons appris :** tester le parcours complet aide à repérer les problèmes qui ne sont pas visibles en vérifiant chaque fonctionnalité séparément.
+- **Actions retenues :** poursuivre les tests du parcours complet et vérifier systématiquement le stock après une réservation ou une annulation.
+
+| Indicateur | Bilan |
+| --- | --- |
+| US-03 — recherche et filtres | Réalisée |
+| US-04 — calendrier | Réalisée |
+| US-05 — réservation et annulation | Réalisée |
+| Objectif du sprint atteint ? | OUI |
+
+### Avancement observé en Sprint 3 — 11 décembre
+
+- **Modération et catégories :** les administrateurs peuvent suspendre ou rétablir un événement et gérer les catégories ([PR #134](https://github.com/claudiasc47/eventHub-groupe/pull/134)).
+- **Signalements :** le Back dispose d’un modèle de données et d’une liste agrégée destinée à aider les administrateurs à repérer les événements concernés ([PR #132](https://github.com/claudiasc47/eventHub-groupe/pull/132)). La création d’un signalement par un participant, depuis l’API et l’interface, reste à compléter.
+- **Storybook :** nous avons documenté 8 composants avec 46 stories, incluant les thèmes clair et sombre, des formats mobiles et des vérifications d’accessibilité. Les tests et la construction Storybook passent selon la [PR #133](https://github.com/claudiasc47/eventHub-groupe/pull/133).
+
+**Prochaines étapes**
+
+- Terminer le parcours de signalement depuis l’interface participant.
+- Résoudre les conflits de la PR Storybook, puis l’intégrer.
 
 ## Règles de mise à jour
 
@@ -146,3 +164,7 @@ Mettre en place un parcours de réservation fonctionnel et faciliter la recherch
 3. Relier autant que possible les éléments aux user stories, tickets, pull requests, tests ou documents concernés.
 4. Distinguer clairement une décision validée d’une proposition ou d’un point encore à arbitrer.
 5. Pour chaque action de rétrospective, indiquer un responsable, une échéance et un statut, puis vérifier son avancement à la revue suivante.
+
+### 18 décembre 2026 — Point d’avancement
+
+**Objectif du point :** finaliser la validation de Storybook et poursuivre le développement Front afin de réserver du temps aux tests.
