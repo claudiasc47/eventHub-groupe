@@ -17,6 +17,7 @@ import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import { ApiBearerAuth } from '@nestjs/swagger';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { RolesGuard } from 'src/common/guards/roles.guard';
+
 import { UserRole } from './user.entity';
 import { UpdateRoleDto } from './dto/update-role.dto';
 
@@ -42,7 +43,7 @@ export class UsersController {
     }
     return toUserResponse(user);
   }
-  
+
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
